@@ -2,6 +2,7 @@
 
 clear all
 close all
+clc
 
 %% Add MRST module
 mrstModule add ad-core multimodel mrst-gui
@@ -47,30 +48,33 @@ xlabel('time (hours)')
 
 
 %% plot of each component
+% 
+% figure
+% G = model.elyte.G;
+% plotToolbar(G, states_elyte)
+% title('elyte')
+% 
+% figure
+% G = model.ne.G;
+% plotToolbar(G, states_ne)
+% title('negative electrode')
+% 
+% figure
+% G = model.pe.G;
+% plotToolbar(G, states_pe)
+% title('positive electrode')
+% 
+% figure
+% G = model.ccne.G;
+% plotToolbar(G, states_ccne)
+% title('negative current collector')
+% 
+% figure
+% G = model.ccpe.G;
+% plotToolbar(G, states_ccpe)
+% title('positive current collector')
 
-figure
-G = model.elyte.G
-plotToolbar(G, states_elyte)
-title('elyte')
-
-figure
-G = model.ne.G
-plotToolbar(G, states_ne)
-title('negative electrode')
-
-figure
-G = model.pe.G
-plotToolbar(G, states_pe)
-title('positive electrode')
-
-figure
-G = model.ccne.G
-plotToolbar(G, states_ccne)
-title('negative current collector')
-
-figure
-G = model.ccpe.G
-plotToolbar(G, states_ccpe)
-title('positive current collector')
+animateLiConcentration(model, t, states_elyte)
+animateLithiation(model, t, states_ne, states_pe)
 
 

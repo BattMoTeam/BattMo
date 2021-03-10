@@ -65,27 +65,31 @@ classdef orgLiPF6 < ComponentModel
         
         function model = orgLiPF6(name, G, cells)
             
+            % initialize as a ComponentModel in MRST
             model = model@ComponentModel(name);
+            
+            % generate the cell subgrid for the model
             model.G = genSubGrid(G, cells);
             
             % setup operators
             model.operators = localSetupOperators(model.G);
             
+            % initialize the components of the model
             model.compnames = {'Li', 'PF6'};
             model.ncomp = numel(model.compnames);
             
-            % primary variables
+            % define primary variables of the model
             pnames = {'phi', 'cLi'}; 
             model.pnames = pnames;
             
-            % state variables
-            names = {'phi'       , ...  % Potential
+            % define state variables of the model
+            names = {'phi'       , ...  % Electric potential
                      'T'         , ...  % Temperature
                      'cs'        , ...  % Concentrations
-                     'LiSource'  , ...
-                     'LiFlux'    , ...
-                     'chargeCont', ...
-                     'massCont', ...
+                     'LiSource'  , ...  % Li source term
+                     'LiFlux'    , ...  % Li flux term
+                     'chargeCont', ...  % Charge continuity
+                     'massCont', ...    % Mass continuity
                     };
             model.names = names;
             
@@ -154,35 +158,44 @@ classdef orgLiPF6 < ComponentModel
         
         function state = updateQuantities(model, state)
             
-            ncomp = model.ncomp;
+     
+            ncomp = model.ncomp;    % number of components
            
-            cLi = state.cs{1};
-            T = state.T;
+            cLi = state.cs{1};      % concentration of Li+
+            T = state.T;            % temperature
             
-            state.cs{2} = cLi;
+            state.cs{2} = cLi;      % set counterion concentration?
             
-            cs  = state.cs;
+            cs  = state.cs;         
             phi = state.phi;
             
+            % calculate the concentration derivative of the chemical
+            % potential for each species in the electrolyte
             for ind = 1 : ncomp
                 dmudcs{ind} = model.con.R .* T ./ cs{ind};
             end
             
-            % This part is specific to 2 component system
+            % calculate ionic strength for a 2-component system
             IoSt = 0.5 .* cs{1}.*model.sp.z{1}.^2./1000;
             IoSt = IoSt + 0.5 .* cs{2}.*model.sp.z{2}.^2./1000;
             
+            %% Calculate transport parameters
+            % Calcualte ionic conductivity
+            % consntants for the ionic conductivity calculation
             cnst = [-10.5   , 0.074    , -6.96e-5; ...
                     0.668e-3, -1.78e-5 , 2.80e-8; ...
                     0.494e-6, -8.86e-10, 0];            
             
             c = cLi;
 
+            % Ionic conductivity, [S m^-1]
             kappa = 1e-4.* c .*(...
                 polyval(cnst(end:-1:1,1),c) + ...
                 polyval(cnst(end:-1:1,2),c) .* T + ...
                 polyval(cnst(end:-1:1,3),c) .* T.^2).^2;
             
+            % Calculate diffusion coefficients
+            % constant for the diffusion coefficient calcuation
             cnst = [ -4.43, -54;
                      -0.22, 0.0 ];
 
@@ -198,9 +211,10 @@ classdef orgLiPF6 < ComponentModel
             sp = model.sp;
             op = model.operators;
             
+            % volume fraction of electrolyte
             eps = model.eps;
             
-            % compute kappaeff
+            % compute effective ionic conductivity in porous media
             kappaeff = kappa .* eps .^1.5;
             
             % setup chemical fluxes
@@ -221,11 +235,14 @@ classdef orgLiPF6 < ComponentModel
             % We assume that LiSource has been setup
             LiSource = state.LiSource;
             
+            % setup the charge continuity equation
             ind_Li = 1;
             chargeCont = - op.Div(j)./model.G.cells.volumes./model.con.F + LiSource.*model.sp.z{ind_Li};
 
             op = model.operators;
             
+            % calculate the effective diffusion coefficients in porous
+            % media
             Deff = D .* model.eps .^1.5;
             
             trans = op.harmFace(Deff);
