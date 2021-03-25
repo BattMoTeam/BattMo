@@ -17,7 +17,7 @@ classdef NMC111_ < ComponentModel
             
             model.vardims('cs') = 2;
             
-            % Alias: cLi for cs{1}
+            % Alias: Li for cs{1}
             model = model.setAlias({'Li', VarName({'.'}, 'cs', 2, 1)});
             
             propfunctions = model.propfunctions;
