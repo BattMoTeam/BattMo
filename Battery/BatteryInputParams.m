@@ -34,8 +34,8 @@ classdef BatteryInputParams < InputParams
             
             pick = @(fd) pickField(jsonstruct, fd);
             
-            paramobj.(ne)      = ElectrodeInputParams(pick(ne));
-            paramobj.(pe)      = ElectrodeInputParams(pick(pe));
+            paramobj.(ne) = ElectrodeInputParams(pick(ne));
+            paramobj.(pe) = ElectrodeInputParams(pick(pe));
             jsonelytestruct = pick(elyte);
             switch jsonelytestruct.electrolyteType
               case 'binary'
