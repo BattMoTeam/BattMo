@@ -2,20 +2,152 @@ function [] = plotTemperature(model, states, varargin)
 %UNTITLED6 Summary of this function goes here
 %   Detailed explanation goes here
 
-if model.G.griddim == 2
-    xmin = min(model.ThermalModel.G.nodes.coords(:,1));
-    xmax = max(model.ThermalModel.G.nodes.coords(:,1));
-    ymin = min(model.ThermalModel.G.nodes.coords(:,2));
-    ymax = max(model.ThermalModel.G.nodes.coords(:,2));
-    ylim([ymin, ymax]);
-    xlim([xmin, xmax]);
-    
-    xlabel(gca, 'X Position  /  m')
-    ylabel(gca, 'Y Position  /  m')
-end
+close all
 
-figureTemperature = plotCellData(model.ThermalModel.G, states.ThermalModel.T);
-figureTemperature.EdgeColor = 'none';
+%% Parse inputs            
+defaultStep         = length(states);
+defaultTheme        = 'light';
+expectedTheme       = {'dark', 'light', 'blue', 'offwhite'};
+defaultSize         = 'A4';
+expectedSize        = {'A4', 'square', 'wide'};
+defaultOrientation  = 'landscape';
+expectedOrientation = {'landscape', 'portrait'};
+
+p = inputParser;
+validStep = @(x) isnumeric(x) && isinteger(int8(x)) && (x >= 0) && (x <= length(states));
+addOptional(p, 'step', defaultStep, validStep);
+addOptional(p, 'theme', defaultTheme, ...
+    @(x) any(validatestring(x,expectedTheme)));
+addOptional(p, 'size', defaultSize, ...
+    @(x) any(validatestring(x,expectedSize)));
+addOptional(p, 'orientation', defaultOrientation, ...
+    @(x) any(validatestring(x,expectedOrientation)));
+parse(p, varargin{:});
+
+step = p.Results.step;
+
+fig = figure;
+
+if step ~= 0
+    if model.G.griddim == 1
+        plotCellData(model.ThermalModel.G, states{step}.ThermalModel.T - 273.15);
+        xlabel(gca, 'Position  /  m')
+        ylabel(gca, 'Temperature  /  ^{\circ}C')
+
+    elseif model.G.griddim == 2
+        plotCellData(model.ThermalModel.G, states{step}.ThermalModel.T - 273.15, 'edgealpha', 0.1);
+        colormap(inferno);
+        xlabel(gca, 'Position  /  m')
+        ylabel(gca, 'Position  /  m')
+        title('Temperature  /  ^{\circ}C')
+        Tmin = min(states{step}.ThermalModel.T - 273.15);
+        Tmax = max(states{step}.ThermalModel.T - 273.15);
+        Tnom = mean(states{1}.ThermalModel.T - 273.15);
+        deltac = max(abs(Tmin-Tnom), abs(Tmax-Tnom));
+        Tmin = Tnom-deltac;
+        Tmax = Tnom+deltac;
+        caxis([Tmin, Tmax]);
+        colorbar;
+
+    elseif model.G.griddim == 3
+        plotCellData(model.ThermalModel.G, states{step}.ThermalModel.T - 273.15, 'edgealpha', 0.1);
+        colormap(inferno);
+        xlabel(gca, 'Position  /  m')
+        ylabel(gca, 'Position  /  m')
+        zlabel(gca, 'Position  /  m')
+        title('Temperature  /  ^{\circ}C')
+        Tmin = min(states{step}.ThermalModel.T - 273.15);
+        Tmax = max(states{step}.ThermalModel.T - 273.15);
+        Tnom = mean(states{1}.ThermalModel.T - 273.15);
+        deltac = max(abs(Tmin-Tnom), abs(Tmax-Tnom));
+        Tmin = Tnom-deltac;
+        Tmax = Tnom+deltac;
+        caxis([Tmin, Tmax]);
+        colorbar;
+        view(45,45)
+    end
+    setFigureStyle('theme', p.Results.theme, 'size', p.Results.size, 'orientation', p.Results.orientation, 'quantity', 'single');
+else
+    for i = 1:length(states)
+        if i == 1
+            Tmax = max(max(states{i}.ThermalModel.T - 273.15));
+            Tmin = min(max(states{i}.ThermalModel.T - 273.15));
+            xmin = min(model.ThermalModel.G.nodes.coords(:,1));
+            xmax = max(model.ThermalModel.G.nodes.coords(:,1));
+            if model.G.griddim == 2
+                ymin = min(model.ThermalModel.G.nodes.coords(:,2));
+                ymax = max(model.ThermalModel.G.nodes.coords(:,2));
+            elseif model.G.griddim == 3
+                ymin = min(model.ThermalModel.G.nodes.coords(:,2));
+                ymax = max(model.ThermalModel.G.nodes.coords(:,2));
+                zmin = min(model.ThermalModel.G.nodes.coords(:,3));
+                zmax = max(model.ThermalModel.G.nodes.coords(:,3));
+            end
+        else
+            Tmax = max( Tmax, max(max(states{i}.ThermalModel.T - 273.15)));
+            Tmin = min( Tmin, min(min(states{i}.ThermalModel.T - 273.15)));
+        end
+    end
+    
+    for i = 1:length(states)
+        if i == 1
+            style = setFigureStyle('theme', p.Results.theme, 'size', p.Results.size, 'orientation', p.Results.orientation, 'quantity', 'single'); 
+        end
+        if model.G.griddim == 1
+            plotCellData(model.ThermalModel.G, states{i}.ThermalModel.T - 273.15, 'LineWidth', style.lineWidth);
+            xlabel(gca, 'Position  /  m', 'FontSize', style.fontSize)
+            ylabel(gca, 'Temperature  /  ^{\circ}C', 'FontSize', style.fontSize)
+            set(gca, ...
+                'FontSize', style.fontSize, ...
+                'FontName', style.fontName, ...
+                'color', style.backgroundColor, ...
+                'XColor', style.fontColor, ...
+                'YColor', style.fontColor, ...
+                'GridColor', style.fontColor)
+            ylim([Tmin, Tmax]);
+            xlim([xmin, xmax]);
+
+        elseif model.G.griddim == 2
+            plotCellData(model.ThermalModel.G, states{i}.ThermalModel.T - 273.15, 'edgealpha', 0.1);
+            colormap(inferno);
+            xlabel(gca, 'Position  /  m')
+            ylabel(gca, 'Position  /  m')
+            title('Temperature  /  ^{\circ}C')
+            
+            xlim([xmin, xmax]);
+            ylim([ymin, ymax]);
+            Tnom = mean(states{1}.ThermalModel.T - 273.15);
+            deltac = max(abs(Tmin-Tnom), abs(Tmax-Tnom));
+            Tmin = Tnom-deltac;
+            Tmax = Tnom+deltac;
+            caxis([Tmin, Tmax]);
+            c = colorbar;
+            c.Color = style.fontColor;
+
+        elseif model.G.griddim == 3
+            plotCellData(model.ThermalModel.G, states{i}.ThermalModel.T - 273.15, 'edgealpha', 0.1);
+            colormap(inferno);
+            xlabel(gca, 'Position  /  m')
+            ylabel(gca, 'Position  /  m')
+            zlabel(gca, 'Position  /  m')
+            title('Temperature  /  ^{\circ}C')
+            xlim([xmin, xmax]);
+            ylim([ymin, ymax]);
+            zlim([zmin, zmax]);
+            Tnom = mean(states{1}.ThermalModel.T - 273.15);
+            deltac = max(abs(Tmin-Tnom), abs(Tmax-Tnom));
+            Tmin = Tnom-deltac;
+            Tmax = Tnom+deltac;
+            caxis([Tmin, Tmax]);
+            c = colorbar;
+            c.Color = style.fontColor;
+            view(45,45)
+        end
+        
+        drawnow
+        pause(0.1)
+    end
+end
 end
 
 
