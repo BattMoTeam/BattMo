@@ -159,10 +159,9 @@ f = @(u)evalObjectiveBattmo(u, obj, state0, model, schedule, scaling);
 %schedule.control(:).Imax = model.Control.Imax;
 u_base = battmoSchedule2control(schedule, scaling);
 [val, gad] =evalObjectiveBattmo(u_base, obj, state0, model, schedule, scaling);
-%%
 [val,gnum] =evalObjectiveBattmo(u_base, obj, state0, model, schedule, scaling,'Gradient','numerical');
 %%
-return
+
 % Get function handle for objective evaluation
 
 %%
