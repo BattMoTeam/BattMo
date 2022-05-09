@@ -80,7 +80,9 @@ classdef Interface < BaseModel
             varnames{end + 1} = 'eta';
             % Reaction rate
             varnames{end + 1} = 'R';
-            % Reaction rate
+            % External potential drop used in Butler-Volmer
+            varnames{end + 1} = 'externalPotentialDrop';
+            % 
             varnames{end + 1} = 'dUdT';
             % OCP
             varnames{end + 1} = 'OCP';
@@ -99,7 +101,7 @@ classdef Interface < BaseModel
             % model = model.registerPropFunction({'dUdT', fn, inputnames});
             
             fn = @Interface.updateReactionRate;
-            inputnames = {'T', 'phiElectrolyte', 'phiElectrode', 'j0', 'OCP'};
+            inputnames = {'T', 'phiElectrolyte', 'phiElectrode', 'j0', 'OCP', 'externalPotentialDrop'};
             model = model.registerPropFunction({'R', fn, inputnames});
             % model = model.registerPropFunction({'eta', fn, inputnames});
             
