@@ -4,13 +4,12 @@
     "description": "solid diffusion",
     "type": "object",
     "properties" : {
-        "diffusionModelType": { "type" : "string",
-                 "description" : "Choice of solid diffusion model" },
         "rp": {"type" : "number",
                "description" : "particle radius"},
         "EaD": {"type" : "number",
                 "description" : "Arrhenius coefficient for diffusivity coefficient"},
         "D0": {"type" : "number",
-               "description" : "reference diffusivity coefficient"}
+               "description" : "reference diffusivity coefficient"},
+        "volumetricSurfaceArea": {"type" : "number"}
     }
 }
