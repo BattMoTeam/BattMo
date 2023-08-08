@@ -3,9 +3,9 @@
 % and run a simple simulation.
 
 % Clear the workspace and close open figures
-%clear all
-%close all
-%clc
+clear all
+close all
+clc
 
 
 %% Import the required modules from MRST
@@ -111,7 +111,6 @@ switch model.(ctrl).controlPolicy
   otherwise
     error('control policy not recognized');
 end
-%total = 1*hour/CRate;
 n  = 100;
 dt = total/n;
 step = struct('val', dt*ones(n, 1), 'control', ones(n, 1));
