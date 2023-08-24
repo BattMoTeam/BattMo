@@ -1,6 +1,6 @@
-classdef TwoPointFiniteVolumeGeometry < handle
+classdef TwoPointFiniteVolumeGeometry
 
-    properties
+    properties (SetAccess = immutable)
 
         % cell data with fields
         % - cells.centroids
@@ -23,6 +23,24 @@ classdef TwoPointFiniteVolumeGeometry < handle
         % Only for 1d model
         faceArea
         
+    end
+
+    methods
+
+        function tPFVgeometry = TwoPointFiniteVolumeGeometry(tPFVgeometryInput)
+        % create handle
+
+            tPFVgeometry.cells = tPFVgeometryInput.cells;
+            tPFVgeometry.faces = tPFVgeometryInput.faces;
+            tPFVgeometry.nodes = tPFVgeometryInput.nodes;
+            tPFVgeometry.hT    = tPFVgeometryInput.hT;
+
+            if isfield(tPFVgeometryInput, 'faceArea') | isprop(tPFVgeometryInput, 'faceArea')
+                tPFVgeometry.faceArea = tPFVgeometryInput.faceArea;
+            end
+            
+        end
+
     end
     
 end
