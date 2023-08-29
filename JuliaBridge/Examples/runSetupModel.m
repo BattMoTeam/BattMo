@@ -1,4 +1,3 @@
-clear jlcall_mod
 close all
 
 %% Pick source JSON files for generating model 
@@ -28,6 +27,7 @@ generate_reference_solution=true;
 
 export=setupMatlabModel(casenames, jsonfolder, generate_reference_solution);
 
+
 %% Setup Julia server
 jlcall('', ...
      'project', strcat(battmo_folder,'/','../Julia_utils/RunFromMatlab'), ... % activate a local Julia Project 
@@ -44,8 +44,8 @@ jlcall('', ...
 %Set up keyword arguments. See run_battery in mrst_utils.jl for details
 kwargs=struct('use_p2d',true, ...
     'extra_timing',false, ...
-    'general_ad',true, ...
-    'info_level',0);
+    'general_ad',true)
+    %'info_level',0);
 result=jlcall('RunFromMatlab.run_battery_from_matlab', {export,mfilename('fullpath'), generate_reference_solution},kwargs);
 
 %% Plot results
