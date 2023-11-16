@@ -3,9 +3,12 @@ classdef PEMgridGenerator1D < PEMgridGenerator
 
     properties
 
-        xlength  = 22*micro*meter;
-        N        = 100;
-        faceArea = 1;
+        % Length
+        xlength
+        % Discretization number
+        N
+        % Section area
+        faceArea 
         
     end
     
@@ -54,22 +57,15 @@ classdef PEMgridGenerator1D < PEMgridGenerator
             an    = 'Anode';
             ct    = 'Cathode';
             elyte = 'Electrolyte';
-            
-            G = paramobj.Electrolyte.G;
-            
-            couplingTerms = {};
-            
-            coupterm = couplingTerm('Anode-Electrolyte', {an, elyte});
-            coupterm.couplingcells = [1, 1];
-            coupterm.couplingfaces = [1, 1];
-            couplingTerms{end + 1} = coupterm;
-            
-            coupterm = couplingTerm('Cathode-Electrolyte', {an, elyte});
-            coupterm.couplingcells = [1, G.cells.num];
-            coupterm.couplingfaces = [1, G.faces.num];
-            couplingTerms{end + 1} = coupterm;
 
-            paramobj.couplingTerms = couplingTerms;
+            G = paramobj.G;
+            
+            params.(an).couplingcells = 1;
+            params.(an).couplingfaces = 1;
+            params.(ct).couplingcells = G.cells.num;
+            params.(ct).couplingfaces = G.faces.num;
+
+            paramobj = setupElectrodeElectrolyteCoupTerm@PEMgridGenerator(gen, paramobj, params);
             
         end
 
