@@ -14,26 +14,20 @@
                },
  "preconditioners" : [
    {
-   "name" : "potential",
-   "variables" : [["Electrolyte", "phi"],
-                  ["NegativeElectrode", "Coating", "phi"],
-                  ["PositiveElectrode", "Coating", "phi"],
-                  ["NegativeElectrode", "CurrentCollector", "phi"],
-                  ["PositiveElectrode", "CurrentCollector", "phi"],
-                  ["Control", "E"]
-                 ],
-   "solver" : {"library" : "agmg"}
- },
-   
+     "name" : "potential",
+     "variables" : [["Electrolyte", "phi"],
+                    ["NegativeElectrode", "Coating", "phi"],
+                    ["PositiveElectrode", "Coating", "phi"],
+                    ["NegativeElectrode", "CurrentCollector", "phi"],
+                    ["PositiveElectrode", "CurrentCollector", "phi"],
+                    ["Control", "E"]
+                   ],
+     "solver" : {"library" : "agmg"}
+   },
    {
-   "name" : "electrolyte concentration",
-   "variables" : [["Electrolyte", "c"]],
-   "solver" : {"library" : "amgcl"}
- },
-   {
-   "name": "Temperature",
-   "variables" : [["ThermalModel", "T"]],
-   "solver" : {"library" : "amgcl"}
- }
+     "name": "Temperature",
+     "variables" : [["ThermalModel", "T"]],
+     "solver" : {"library" : "amgcl"}
+   }
  ]
 }
