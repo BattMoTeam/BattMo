@@ -31,7 +31,6 @@ jsonstruct_bolay = parseBattmoJson(jsonfilename);
 jsonstruct.(itf) = mergeJsonStructs({jsonstruct.(itf), ...
                                      jsonstruct_bolay});
 
-
 jsonstruct.sei_type              = 'bolay';
 jsonstruct.(sd).N                = 10;
 jsonstruct.isRootSimulationModel = true;
