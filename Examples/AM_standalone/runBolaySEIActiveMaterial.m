@@ -31,8 +31,7 @@ jsonstruct_bolay = parseBattmoJson(jsonfilename);
 jsonstruct.(itf) = mergeJsonStructs({jsonstruct.(itf), ...
                                      jsonstruct_bolay});
 
-
-jsonstruct.sei_type              = 'bolay';
+jsonstruct.SEImodel              = 'Bolay';
 jsonstruct.(sd).N                = 10;
 jsonstruct.isRootSimulationModel = true;
 
@@ -40,7 +39,6 @@ jsonstruct.(sd).referenceDiffusionCoefficient = 1e-14;
 
 rp = jsonstruct.(sd).particleRadius ;
 jsonstruct.(itf).volumetricSurfaceAreas  = 3./rp;
-
 
 inputparams = ActiveMaterialInputParams(jsonstruct);
 
