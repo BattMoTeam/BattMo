@@ -21,7 +21,7 @@ ctrl  = 'Control';
 
 %% Setup the properties of the Li-ion battery materials and of the cell design
 jsonfilename = fullfile('ParameterData', 'BatteryCellParameters', 'LithiumIonBatteryCell', ...
-                        'lithium_ion_battery_nmc_graphite.json');
+                        'lithium_ion_battery_nmc_graphite_bolay.json');
 jsonstruct = parseBattmoJson(jsonfilename);
 
 jsonstruct.use_thermal = false;
@@ -43,6 +43,10 @@ jsontruct_control = struct( 'controlPolicy'     , 'CCDischarge', ...
 
 jsonstruct.(ctrl) = jsontruct_control;
 
+
+jsonstruct.(ne).(co).(am).(itf).SEIelectronicDiffusionCoefficient = 3.5e-15;
+
+jsonstruct.SOC = 1;
 doPrintJsonStruct = false;
 
 if doPrintJsonStruct
@@ -67,7 +71,7 @@ model.Control.Imax = 0;
 % schedule = model.(ctrl).setupSchedule([]);
 
 jsonstruct.TimeStepping.numberOfTimeSteps = 200;
-jsonstruct.TimeStepping.totalTime         = 5*year;
+jsonstruct.TimeStepping.totalTime         = 1*year;
 
 schedule = model.(ctrl).setupSchedule(jsonstruct);
 
@@ -174,21 +178,16 @@ legend show
 
 quantities = [];
 
+vols = model.(ne).(co).G.getVolumes();
+
 for timeindex = 1 : numel(states)
 
-	l = states{timeindex}.(ne).(co).(am).(itf).SEIlength;
-
-        indAm = model.(ne).(co).compInds.(am);
-        
-	vols = model.(ne).(co).G.getVolumes();
-
-        vsa = model.(ne).(co).(am).(itf).volumetricSurfaceArea;
-        
-	scoef   = model.(ne).(co).(am).(itf).SEIstochiometricCoeffcient;
-	seimvol = model.(ne).(co).(am).(itf).SEImolarVolume;
-
-        Liqqt = (scoef/seimvol)*sum(l.*(vsa*vols));
-	quantities(end + 1) = Liqqt;
+    state = states{timeindex};
+    state = model.evalVarName(state, {ne, co, am, itf, 'SEIconcentration'});
+    cSEI  = state.(ne).(co).(am).(itf).SEIconcentration;
+    
+    Liqqt = sum(cSEI.*vols);
+    quantities(end + 1) = Liqqt;
         
 end
 
@@ -208,19 +207,32 @@ Electrodes_Li_quantities  = [];
 Total_Li_quantities       = [];
 
 for timeindex = 1 : numel(states)
-    
-	PE_qtt = sum(model.(pe).(co).volumeFractions(1).*model.(pe).(co).volumeFraction.*model.(pe).G.getVolumes.*states{timeindex}.(pe).(co).(am).(sd).cAverage);
-	NE_qtt = sum(model.(ne).(co).volumeFractions(1).*model.(ne).(co).volumeFraction.*model.(ne).G.getVolumes.*states{timeindex}.(ne).(co).(am).(sd).cAverage);
-	Elyte_qtt = sum(model.Electrolyte.volumeFraction.*model.Electrolyte.G.getVolumes.*states{timeindex}.Electrolyte.c);
 
-	Elode_qtt = PE_qtt + NE_qtt;
-	Tot_Liqqt = PE_qtt + NE_qtt + Elyte_qtt;
+
+    amvf     = model.(pe).(co).volumeFractions(1);
+    vf       = model.(pe).(co).volumeFraction;
+    vols     = model.(pe).G.getVolumes;
+    cAverage = states{timeindex}.(pe).(co).(am).(sd).cAverage;
+
+    PE_qtt = sum(amvf.*vf.*vols.*cAverage);
+    
+    amvf     = model.(ne).(co).volumeFractions(1);
+    vf       = model.(ne).(co).volumeFraction;
+    vols     = model.(ne).G.getVolumes;
+    cAverage = states{timeindex}.(ne).(co).(am).(sd).cAverage;
+
+    NE_qtt = sum(amvf.*vf.*vols.*cAverage);
+
+    Elyte_qtt = sum(model.Electrolyte.volumeFraction.*model.Electrolyte.G.getVolumes.*states{timeindex}.Electrolyte.c);
+
+    Elode_qtt = PE_qtt + NE_qtt;
+    Tot_Liqqt = PE_qtt + NE_qtt + Elyte_qtt;
 	
-	PE_Li_quantities(end + 1)          = PE_qtt;
-	NE_Li_quantities(end + 1)          = NE_qtt;
-	Electrolyte_Li_quantities(end + 1) = Elyte_qtt;
-	Electrodes_Li_quantities(end + 1)  = Elode_qtt;
-	Total_Li_quantities(end + 1)       = Tot_Liqqt;
+    PE_Li_quantities(end + 1)          = PE_qtt;
+    NE_Li_quantities(end + 1)          = NE_qtt;
+    Electrolyte_Li_quantities(end + 1) = Elyte_qtt;
+    Electrodes_Li_quantities(end + 1)  = Elode_qtt;
+    Total_Li_quantities(end + 1)       = Tot_Liqqt;
 
 end
 
@@ -229,23 +241,29 @@ end
 figure
 hold on
 
-plot(time/year, PE_Li_quantities,'DisplayName','Positive Electrode');
-plot(time/year, NE_Li_quantities,'DisplayName','Negative Electrode');
-plot(time/year, Electrolyte_Li_quantities,'DisplayName','Electrolyte');
-plot(time/year, Electrodes_Li_quantities,'DisplayName','Both Electrodes');
-plot(time/year, Total_Li_quantities,'DisplayName','Total (except SEI)');
-plot(time/year, Total_Li_quantities + quantities,'DisplayName','Total (including SEI)');
-plot(time/year, quantities,'DisplayName','In the SEI');
+plot(time/year, PE_Li_quantities                ,'DisplayName', 'Positive Electrode');
+plot(time/year, NE_Li_quantities                ,'DisplayName', 'Negative Electrode');
+plot(time/year, Electrolyte_Li_quantities       ,'DisplayName', 'Electrolyte');
+plot(time/year, Electrodes_Li_quantities        ,'DisplayName', 'Both Electrodes');
+plot(time/year, Total_Li_quantities             ,'DisplayName', 'Total (except SEI)');
+plot(time/year, Total_Li_quantities + quantities,'DisplayName', 'Total (including SEI)');
+plot(time/year, quantities                      ,'DisplayName', 'In the SEI');
+
 title('Lithium quantity');
 xlabel('Time / year');
 ylabel('quantity / mol');
+
 grid on;
+
 legend show
 
 %%
 
+capacity = computeCellCapacity(model);
+F = PhysicalConstants.F;
+
 figure 
-plot(time/year, 100 * quantities / Total_Li_quantities(1));
+plot(time/year, 100 * (quantities*F) / capacity);
 title('Percentage of Lithium consummed');
 xlabel('Time / year');
 ylabel('%');
