@@ -37,28 +37,35 @@ jsonstruct.(ne).(co).(am).SEImodel = 'Bolay';
 
 jsontruct_control = struct( 'controlPolicy'     , 'CCCV'       , ...
                             'initialControl'    , 'discharging', ...
-                            'numberOfCycles'    , 3            , ...
+                            'numberOfCycles'    , 4            , ...
                             'CRate'             , 1            , ...
                             'DRate'             , 1            , ...
                             'lowerCutoffVoltage', 3            , ...
                             'upperCutoffVoltage', 4            , ...
-                            'dIdtLimit'         , 1e-7         , ...
-                            'dEdtLimit'         , 1e-7);
+                            'dIdtLimit'         , 1e-4         , ...
+                            'dEdtLimit'         , 1e-4);
 
 jsonstruct.(ctrl) = jsontruct_control;
 
-jsonfilename = fullfile('Examples', 'JsonDataFiles', 'geometry1d.json');
-jsonstruct_geometry = parseBattmoJson(jsonfilename);
+jsonstruct.(ne).(co).(am).(itf).SEIelectronicDiffusionCoefficient = 3.5e-15;
 
-jsonstruct = mergeJsonStructs({jsonstruct_geometry, ...
-                               jsonstruct});
+jsonstruct.SOC = 1;
 
-model = setupModelFromJson(jsonstruct);
+
+%%
+
+inputparams = BatteryInputParams(jsonstruct);
+
+gen = BatteryGeneratorP2D();
+inputparams = gen.updateBatteryInputParams(inputparams);
+
+model = GenericBattery(inputparams);
 
 %% Setup the schedule
-%
 
-schedule = model.(ctrl).setupSchedule([]);
+% schedule = model.(ctrl).setupSchedule([]);
+jsonstruct.TimeStepping.timeStepDuration = 200;
+schedule = model.(ctrl).setupSchedule(jsonstruct);
 
 %% Setup the initial state of the model
 % The initial state of the model is setup using the model.setupInitialState() method.
@@ -96,15 +103,21 @@ close all
 set(0, 'defaultlinelinewidth', 3)
 set(0, 'defaultaxesfontsize', 15)
 
+%%
+
 figure
-plot(time/hour, E);
+plot(time/hour, E, '*-');
 title('Voltage / V')
 xlabel('Time / h')
+
+%%
 
 figure
 plot(time/hour, I);
 title('Current / A')
 xlabel('Time / h')
+
+%%
 
 figure
 hold on
@@ -119,6 +132,9 @@ title('SEI thickness in negative electrode/ nm')
 xlabel('Time / h')
 
 legend show
+
+%%
+
 figure
 hold on
 
@@ -130,19 +146,115 @@ plot(time/hour, u, 'displayname', 'at x_{min}')
 
 title('SEI voltage drop in negative electrode/ V')
 xlabel('Time / h')
+legend show
 
+%%
 figure
 
 vols = model.(ne).(co).G.getVolumes();
 
 for istate = 1 : numel(states)
     state = states{istate};
+    state = model.evalVarName(state, {ne, co, am, itf, 'SEIconcentration'});
     m(istate) = sum(vols.*state.(ne).(co).(am).(sd).cAverage);
 end
 
 plot(time/hour, m);
-title('total lithium amount in negative electrode / mol')
+title('Total lithium amount in negative electrode / mol')
+xlabel('Time / h')
+
+%%
+
+quantities = [];
+
+vols = model.(ne).(co).G.getVolumes();
+
+for timeindex = 1 : numel(states)
+
+    state = states{timeindex};
+    state = model.evalVarName(state, {ne, co, am, itf, 'SEIconcentration'});
+    cSEI  = state.(ne).(co).(am).(itf).SEIconcentration;
+    
+    Liqqt = sum(cSEI.*vols);
+    quantities(end + 1) = Liqqt;
+    
+end
+
+figure 
+plot(time/hour, quantities);
+title('Lithium quantity consummed');
+xlabel('Time / h');
+ylabel('quantity / mol');
+grid on;
+
+PE_Li_quantities          = [];
+NE_Li_quantities          = [];
+Electrolyte_Li_quantities = [];
+Electrodes_Li_quantities  = [];
+Total_Li_quantities       = [];
+
+for timeindex = 1 : numel(states)
+
+
+    amvf     = model.(pe).(co).volumeFractions(1);
+    vf       = model.(pe).(co).volumeFraction;
+    vols     = model.(pe).G.getVolumes;
+    cAverage = states{timeindex}.(pe).(co).(am).(sd).cAverage;
+
+    PE_qtt = sum(amvf.*vf.*vols.*cAverage);
+    
+    amvf     = model.(ne).(co).volumeFractions(1);
+    vf       = model.(ne).(co).volumeFraction;
+    vols     = model.(ne).G.getVolumes;
+    cAverage = states{timeindex}.(ne).(co).(am).(sd).cAverage;
+
+    NE_qtt = sum(amvf.*vf.*vols.*cAverage);
+
+    Elyte_qtt = sum(model.Electrolyte.volumeFraction.*model.Electrolyte.G.getVolumes.*states{timeindex}.Electrolyte.c);
+
+    Elode_qtt = PE_qtt + NE_qtt;
+    Tot_Liqqt = PE_qtt + NE_qtt + Elyte_qtt;
+        
+    PE_Li_quantities(end + 1)          = PE_qtt;
+    NE_Li_quantities(end + 1)          = NE_qtt;
+    Electrolyte_Li_quantities(end + 1) = Elyte_qtt;
+    Electrodes_Li_quantities(end + 1)  = Elode_qtt;
+    Total_Li_quantities(end + 1)       = Tot_Liqqt;
+end
+
+title('SEI thickness in negative electrode/ nm')
 xlabel('Time / h')
 
 legend show
+figure
+hold on
 
+plot(time/hour, PE_Li_quantities                ,'DisplayName','Positive Electrode');
+plot(time/hour, NE_Li_quantities                ,'DisplayName','Negative Electrode');
+plot(time/hour, Electrolyte_Li_quantities       ,'DisplayName','Electrolyte');
+plot(time/hour, Electrodes_Li_quantities        ,'DisplayName','Both Electrodes');
+plot(time/hour, Total_Li_quantities             ,'DisplayName','Total (except SEI)');
+plot(time/hour, Total_Li_quantities + quantities,'DisplayName','Total (including SEI)');
+plot(time/hour, quantities                      ,'DisplayName','In the SEI');
+title('Lithium quantity');
+xlabel('Time / h');
+ylabel('quantity / mol');
+grid on;
+legend show
+
+%%
+
+figure 
+
+capacity = computeCellCapacity(model);
+F = PhysicalConstants.F;
+
+qty  = quantities;
+qty  = qty - qty(1);
+
+plot(time/hour, 100 * (qty*F) / capacity);
+
+title('Percentage of Lithium consummed');
+xlabel('Time / h');
+ylabel('%');
+grid on;
