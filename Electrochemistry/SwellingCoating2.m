@@ -175,6 +175,9 @@ classdef SwellingCoating2 < Coating
                 coef(coef < 0) = 0;
                 if ~isequal(coef, coef2)
                     disp("SwellingCoating2 -  coef < 0")
+                    disp(c.val)
+                    disp(cmax)
+                    disp(cElyte.val)
                 end
                 % appendix B, p24, Surface reaction rate coefficient, 
                 % with beta = 0.5
