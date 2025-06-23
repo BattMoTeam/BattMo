@@ -4,7 +4,7 @@ clear
 close all
 
 %% Define kInter values to test
-kInter_values = [6e-11, 6e-4, 6e3];
+kInter_values = 6 * 10.^(-11:1:0);
 n_simulations = length(kInter_values);
 
 results = cell(n_simulations, 1);
