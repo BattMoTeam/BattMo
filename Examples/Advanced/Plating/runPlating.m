@@ -127,8 +127,8 @@ end
 
 Iref = 7e-13;
 Imax = Iref;
-total = 5e-3*hour*(Iref/Imax); %total time of the charge
-n     = 2000;
+total = 1e-3*hour*(Iref/Imax); %total time of the charge
+n     = 400;
 dt    = total/n;
 step  = struct('val', dt*ones(n, 1), 'control', ones(n, 1));
 
@@ -291,6 +291,7 @@ vars{end + 1} = cellfun(@(s) s.(lp).platedThickness, states);
 % end
 % 
 
+
 % Variable : surfaceCoverage
 figure
 plot(time, vars{8}, '-');
@@ -347,3 +348,15 @@ xlabel('time [second]');
 ylabel(varnames{9});
 title(varnames{9});
 % TODO: Ajouter commentaire ici pour l'épaisseur du dépôt
+
+figure
+plot(time, vars{2}, '-');
+xlabel('time [second]');
+ylabel(varnames{2});
+title(varnames{2});
+
+figure
+plot(time, vars{3}, '-');
+xlabel('time [second]');
+ylabel(varnames{3});
+title(varnames{3});
