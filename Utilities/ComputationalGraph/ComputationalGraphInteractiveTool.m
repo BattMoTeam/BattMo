@@ -965,10 +965,10 @@ classdef ComputationalGraphInteractiveTool < handle
 
                     familyVarnames = union(familyVarnames, cg.nodenames(varnameinds));
 
-
                 end
 
                 selection = {'set', familyVarnames};
+
                 return
 
               case 'diff'
