@@ -156,7 +156,7 @@ classdef Electrolyser < BaseModel
 
                 liqrho = eldestate.liqrho;
 
-                Vs     = model.(elde).(ptl).partialMolarVolume(cOH, liqrho, T);
+                Vs = model.(elde).(ptl).partialMolarVolume(cOH, liqrho, T);
 
                 fun = @(s) leverett(model.(elde).(ptl).leverettCoefficients, s); % Define Leverett function handle
                 sLiquid = fzero(fun, 0.7); % Solve equilibrium liquid saturation
@@ -164,8 +164,8 @@ classdef Electrolyser < BaseModel
                 svf = model.(elde).(ptl).solidVolumeFraction;
                 lvf = sLiquid.*(1 - svf);
 
-                state.(elde).(ptl).liqeps    = sLiquid.*(1 - svf);
-                state.(elde).(ptl).OHceps    = cOH.*lvf;
+                state.(elde).(ptl).liqeps = sLiquid.*(1 - svf);
+                state.(elde).(ptl).OHceps = cOH.*lvf;
 
                 % OBS : the following two values are not the ones that are finally assigned (only sent here so that dispatch functions can be used)
                 state.(elde).(ptl).phi = NaN*zeros(nc, 1);
