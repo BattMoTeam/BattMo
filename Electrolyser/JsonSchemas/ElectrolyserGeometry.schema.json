@@ -10,9 +10,9 @@
       "properties" : {
         "case" : {
           "type" : "string",
-          "description" : "Type of the geometry. For the moment, there is only one choice 1D. This could be changed in the future.",
-          "enum" : ["1D"],
-          "comment" : "For the moment we only have implemented support of 1D model"}}},
+          "description" : "Type of the geometry. 1D uses piecewise-constant ionomer/catalyst volume fractions in the catalyst-layer regions; 1D-linear uses piecewise-linear profiles instead (ignoring the catalyst-layer width fractions).",
+          "enum" : ["1D", "1D-linear"],
+          "comment" : "For the moment we only have implemented support of 1D models"}}},
     "IonomerMembrane" :  {
       "allOf" : [
         {
@@ -28,7 +28,17 @@
                   "description" : "volume fraction occipied by ionomer on the oxygen electrode side"},
                 "hydrogenCatalystSide" : {
                   "$ref": "PhysicalQuantity.schema.json",
-                  "description" : "volume fraction occipied by ionomer on the hydrogen electrode side"}}}}}]},
+                  "description" : "volume fraction occipied by ionomer on the hydrogen electrode side"}}},
+            "externalBoundaryWidthFractions" : {
+              "type" : "object",
+              "description" : "Used only by the 1D-linear geometry case. Ionomer volume fraction value at the external boundary (interface with the plain porous transport layer) of each catalyst-layer region, from which the ionomer volume fraction is ramped up linearly to 1 at the internal boundary (interface with the bulk membrane). Kept strictly positive to avoid a zero ionomer volume fraction there.",
+              "properties" : {
+                "oxygenCatalystSide" : {
+                  "$ref": "PhysicalQuantity.schema.json",
+                  "description" : "ionomer volume fraction at the external boundary of the oxygen catalyst layer"},
+                "hydrogenCatalystSide" : {
+                  "$ref": "PhysicalQuantity.schema.json",
+                  "description" : "ionomer volume fraction at the external boundary of the hydrogen catalyst layer"}}}}}]},
     "OxygenEvolutionElectrode" : {
       "$ref" : "#/$defs/EvolutionElectrode"},
     "HydrogenEvolutionElectrode" : {
