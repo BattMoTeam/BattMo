@@ -144,7 +144,7 @@ function inputparams = setupElectrolyserGridFromJson(inputparams, jsonstruct)
             % We add a some pore space at the interface between the between the ionomer and catalyst layer to
             % avoid convergence issue
             extra_pore_space = 0.1;
-            svf_elde(ptlctl_coupterm.couplingcells(:, 1)) = widthFraction_ptl + (extra_pore_space - widthFraction_ptl).*s;
+            svf_elde(ptlctl_coupterm.couplingcells(:, 1)) = widthFraction_ptl + (1 - extra_pore_space - widthFraction_ptl).*s;
             vf_inm(eldeinm_coupterm.couplingcells(:, 2)) = w_E + (1 - extra_pore_space - w_E).*s;
 
             inputparams.(elde).(ptl).solidVolumeFraction = svf_elde;
