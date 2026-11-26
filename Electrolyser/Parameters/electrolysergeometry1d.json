@@ -6,6 +6,9 @@
    "cellsize" : 2.5e-6,
    "widthFractions" : {
      "oxygenCatalystSide" : 0.2,
+     "hydrogenCatalystSide" : 0.1},
+   "externalBoundaryWidthFractions" : {
+     "oxygenCatalystSide" : 0.1,
      "hydrogenCatalystSide" : 0.1}},
  "OxygenEvolutionElectrode" : {
    "PorousTransportLayer" : {

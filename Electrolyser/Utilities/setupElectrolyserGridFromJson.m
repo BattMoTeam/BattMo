@@ -61,7 +61,93 @@ function inputparams = setupElectrolyserGridFromJson(inputparams, jsonstruct)
        end
 
        inputparams.(inm).volumeFraction = vf_inm;
-       
+
+      case '1D-linear'
+
+        xs = nan(5, 1);
+
+        xs(1) = jsonstruct.(oer).(ptl).length;
+        xs(2) = jsonstruct.(oer).(ctl).length;
+        xs(3) = jsonstruct.(inm).length;
+        xs(4) = jsonstruct.(her).(ctl).length;
+        xs(5) = jsonstruct.(her).(ptl).length;
+
+        cxs = [jsonstruct.(oer).(ptl).cellsize;
+               jsonstruct.(oer).(ctl).cellsize;
+               jsonstruct.(inm).cellsize;
+               jsonstruct.(her).(ctl).cellsize;
+               jsonstruct.(her).(ptl).cellsize];
+
+        gen = ElectrolyserGridGenerator1D(xs, cxs);
+        inputparams = gen.updateElectrolyserInputParams(inputparams);
+
+        % Piecewise-linear ionomer / porous transport layer volume fractions in
+        % the catalyst-layer regions. Let E and I denote, respectively, the
+        % external boundary (interface with the plain porous transport layer)
+        % and internal boundary (interface with the bulk ionomer membrane) of
+        % each catalyst-layer region:
+        %
+        %  - the ionomer volume fraction goes from IonomerMembrane.externalBoundaryWidthFractions
+        %    at E to 1 at I (a strictly positive value at E avoids a zero ionomer
+        %    volume fraction, which would make the ionomer concentration variables
+        %    (computed as amount/volumeFraction) blow up there)
+        %  - the porous transport layer volume fraction goes from its (constant)
+        %    plain-layer value at E down to 0 at I
+        %
+        % The catalyst-layer width fractions from the json file
+        % (CatalystLayer.widthFraction, IonomerMembrane.widthFractions) are not
+        % used here.
+
+        vf_inm = ones(inputparams.(inm).G.getNumberOfCells(), 1);
+
+        eldes = {oer, her};
+
+        for ielde = 1 : numel(eldes)
+
+            elde = eldes{ielde};
+
+            switch elde
+              case oer
+                side = 'oxygenCatalystSide';
+              case her
+                side = 'hydrogenCatalystSide';
+            end
+            w_E = jsonstruct.(inm).externalBoundaryWidthFractions.(side);
+
+            widthFraction_ptl = jsonstruct.(elde).(ptl).widthFraction;
+            svf_elde = widthFraction_ptl*ones(inputparams.(elde).(ptl).G.getNumberOfCells(), 1);
+
+            ptlctl_coupterm = inputparams.(elde).couplingTerm;
+
+            coupterms = inputparams.couplingTerms;
+            coupnames = cellfun(@(x) x.name, coupterms, 'uniformoutput', false);
+            eldeinm_coupterm = getCoupTerm(coupterms, sprintf('%s-%s', elde, inm), coupnames);
+
+            % Both coupling terms are indexed in the same (ascending x) catalyst
+            % layer cell order, so the same normalized position s drives both assignments.
+            % (getTPFVgeometry returns the parent grid's geometry, so we index it
+            % through the sub-grid's own cellmap, as getVolumes does internally.)
+            G_ctl = inputparams.(elde).(ctl).G;
+            x = G_ctl.getTPFVgeometry().cells.centroids(G_ctl.mappings.cellmap);
+
+            switch elde
+              case oer
+                % ascending x goes from E (interface with plain oer-ptl) to I (interface with membrane)
+                s = (x - x(1)) ./ (x(end) - x(1));
+              case her
+                % ascending x goes from I (interface with membrane) to E (interface with plain her-ptl)
+                s = (x(end) - x) ./ (x(end) - x(1));
+            end
+
+            svf_elde(ptlctl_coupterm.couplingcells(:, 1)) = (1 - s).*widthFraction_ptl;
+            vf_inm(eldeinm_coupterm.couplingcells(:, 2)) = w_E + (1 - w_E).*s;
+
+            inputparams.(elde).(ptl).solidVolumeFraction = svf_elde;
+
+        end
+
+        inputparams.(inm).volumeFraction = vf_inm;
+
       otherwise
         
         error('Geometry case not implemented');
