@@ -12,6 +12,8 @@ classdef Electrolyser < BaseModel
         couplingTerms
         couplingNames
 
+        % We write here the jsonstruct that has been processed when constructing inputparams
+        jsonstruct
 
     end
 
@@ -26,6 +28,8 @@ classdef Electrolyser < BaseModel
             fdnames = {'G' , ...
                        'couplingTerms'};
             model = dispatchParams(model, inputparams, fdnames);
+
+            model.jsonstruct = inputparams.buildStruct();
 
             model.OxygenEvolutionElectrode   = EvolutionElectrode(inputparams.OxygenEvolutionElectrode);
             model.HydrogenEvolutionElectrode = EvolutionElectrode(inputparams.HydrogenEvolutionElectrode);

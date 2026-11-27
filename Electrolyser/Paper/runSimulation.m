@@ -74,6 +74,16 @@ for istate = 1 : numel(states)
     states{istate} = model.addVariables(states{istate});
 end
 
+%%
+% We save the result. The model carries the processed jsonstruct, so the saved file is a complete record of the
+% parameters that produced it.
+
+outputdir = fullfile(battmoDir(), 'Electrolyser', 'Paper', 'output');
+if ~exist(outputdir, 'dir')
+    mkdir(outputdir);
+end
+filename = fullfile(outputdir, ['output_' datestr(now, 'yyyymmdd_HHMMSS') '.mat']);
+save(filename, 'states', 'simsetup');
 
 %%
 % We extract the time, voltage and current values for each time step
