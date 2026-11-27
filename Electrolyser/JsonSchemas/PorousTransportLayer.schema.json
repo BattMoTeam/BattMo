@@ -7,9 +7,10 @@
     "solidVolumeFraction" : {
       "$ref": "PhysicalQuantity.schema.json",
       "description" : " Solid volume fraction"},
-    "leverettCoefficient" : {
-      "$ref": "PhysicalQuantity.schema.json",
-      "description" : " Leverett coefficient that enters in the computation of the capillary pressure"},
+    "leverettCoefficients" : {
+      "type" : "array",
+      "items" : {"type" : "number"},
+      "description" : " Leverett coefficients that enter in the computation of the capillary pressure, see leverett.m"},
     "waterContactAngle" : {
       "$ref": "PhysicalQuantity.schema.json",
       "description" : " Water contact angle, enters in the computation of the capillary pressure",

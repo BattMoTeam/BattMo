@@ -11,6 +11,10 @@
     "conductivity" : {
       "type" : "number",
       "description" : "Conductivity of the membrane"},
+    "tortuosity" : {
+      "$ref": "PhysicalQuantity.schema.json",
+      "description" : "tortuosity exponent, used to scale the conductivity by the volume fraction",
+      "symbol" : "tau"},
     "H2O" : {
       "type" : "object",
       "description" : "Characteristic properties for the H2O molecule",
@@ -37,7 +41,7 @@
         "chargeNumber" : {
           "type" : "number",
           "description" : "charge number"}, 
-        "transferenceNumber" : {
+        "transference" : {
           "$ref": "PhysicalQuantity.schema.json",
           "description" : "transference number"}
       }},
