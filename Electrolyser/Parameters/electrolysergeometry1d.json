@@ -17,22 +17,18 @@
    "PorousTransportLayer" : {
      "length" : 650e-6,
      "cellsize" : 5e-6,
-     "widthFraction" : 0.33},
+     "externalBoundaryInactiveWidthFraction" : 0.33,
+     "internalBoundaryInactiveWidthFraction" : 0.1},
    "CatalystLayer" : {
      "length" : 10e-6,
-     "cellsize" : 0.1e-6,
-     "widthFraction" : 0.14,
-     "externalBoundaryWidthFraction" : 0.23,
-     "internalBoundaryWidthFraction" : 0.1}},
+     "cellsize" : 0.1e-6}},
  "HydrogenEvolutionElectrode" : {
    "PorousTransportLayer" : {
      "length" : 400e-6,
      "cellsize" : 5e-6,
-     "widthFraction" :  0.33},
+     "externalBoundaryInactiveWidthFraction" : 0.33,
+     "internalBoundaryInactiveWidthFraction" : 0.1},
    "CatalystLayer" : {
      "length" : 10e-6,
-     "cellsize" : 0.1e-6,
-     "widthFraction" : 0.12,
-     "externalBoundaryWidthFraction" : 0.23,
-     "internalBoundaryWidthFraction" : 0.1}}
+     "cellsize" : 0.1e-6}}
 }

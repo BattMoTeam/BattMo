@@ -10,7 +10,7 @@
       "properties" : {
         "case" : {
           "type" : "string",
-          "description" : "Type of the geometry. 1D uses piecewise-constant ionomer/catalyst volume fractions in the catalyst-layer regions, given by widthFraction and widthFractions; 1D-linear ramps them linearly instead, between the external and internal boundary width fractions.",
+          "description" : "Type of the geometry. 1D uses piecewise-constant ionomer/catalyst volume fractions in the catalyst-layer regions; 1D-linear ramps them linearly instead, between the external and internal boundary width fractions.",
           "enum" : ["1D", "1D-linear"],
           "comment" : "For the moment we only have implemented support of 1D models"}}},
     "IonomerMembrane" :  {
@@ -74,15 +74,15 @@
               "$ref" : "#/$defs/dim"},
             {
               "properties" : {
-                "externalBoundaryWidthFraction" : {
+                "externalBoundaryInactiveSolidWidthFraction" : {
                   "$ref": "PhysicalQuantity.schema.json",
                   "description" : "In the 1D-linear and 1D geometry case. Total solid volume fraction of the porous transport layer at the external boundary (interface with the plain porous transport layer) of the catalyst-layer region, from which it is ramped linearly to internalBoundaryWidthFraction at the internal boundary (interface with the bulk membrane). The catalyst solid alone is this value minus the ionomer volume fraction at the same point."},
-                "internalBoundaryWidthFraction" : {
+                "internalBoundaryInactiveSolidWidthFraction" : {
                   "$ref": "PhysicalQuantity.schema.json",
-                  "description" : "In the 1D model this is the value of the solid inactive phase of the PTL in the Catalyst region. In the 1D-linear
-                  geometry case, this is the value of the of solid inactive phase of the PTL at the interface with the
-                  membrane and the same value for the whole region is obtained by linear interpolation"}}}]
-        }
+                  "description" : "In the 1D model this is the value of the solid inactive phase of the PTL in the Catalyst region. In the 1D-linear geometry case, this is the value of the of solid inactive phase of the PTL at the interface with the membrane and the same value for the whole region is obtained by linear interpolation"}}}]
+        },
+        "CatalystLayer" : {
+          "$ref" : "#/$defs/dim"}
       }
     }
   }
