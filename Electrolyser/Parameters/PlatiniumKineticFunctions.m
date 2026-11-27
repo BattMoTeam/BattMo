@@ -36,12 +36,12 @@ classdef PlatiniumKineticFunctions
             k1_0     = kf.k1p;
             k1_neg_0 = kf.k1m;
             k2_0     = kf.k2p;
+            k2_neg_0 = kf.k2m;
             k3_0     = kf.k3p;
+            k3_neg_0 = kf.k3m;
 
-            % The backward rate constants of the second and third reactions are not taken from the input (the values
-            % kf.k2m and kf.k3m given there are the ones of the paper) but recomputed from the other rate constants.
-            k2_neg_0 = k1_0*k2_0/k1_neg_0; % paper: 4.2e-12 [mol/(cm^2 * s)]
-            k3_neg_0 = (k1_0^2)*k3_0/(k1_neg_0^2); % paper: 6.2e-12 [mol/(cm^2 * s)]
+            % The input values of k2m and k3m satisfy the relations k2m = k1p*k2p/k1m and k3m = (k1p^2)*k3p/(k1m^2),
+            % which the values given in the paper (4.2e-12 and 6.2e-12 [mol/(cm^2 * s)]) do not.
 
             k1     = k1_0.*exp(-beta_HER.*F.*(eta)./(R.*T)).*aH2O;
             k1_neg = k1_neg_0.*exp((1 - beta_HER).*F.*(eta)./(R.*T)).*aOH;
