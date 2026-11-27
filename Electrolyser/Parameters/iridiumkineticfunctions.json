@@ -4,8 +4,8 @@
   "methodName" : "computeIonomerRate",
   "argumentList" : ["eta", "H2Oa", "cOH", "T"],
   "parameters" : {
-    "K1" : 1.51e6,
-    "K2" : 1.75e-2,
+    "K1" : 1.511408e6,
+    "K2" : 1.750975e-2,
     "effectiveChargeTransferCoefficient" : 0.9289}},
  "computeElyteRate" : {
    "functionFormat" : "class method",
@@ -13,8 +13,8 @@
    "methodName" : "computeElyteRate",
    "argumentList" : ["eta", "H2Oa", "cOH", "T"],
    "parameters" : {
-     "K1" : 1.51e6,
-     "K2" : 1.75e-2,
+     "K1" : 1.511408e6,
+     "K2" : 1.750975e-2,
      "effectiveChargeTransferCoefficient" : 0.9289}}}
 
  

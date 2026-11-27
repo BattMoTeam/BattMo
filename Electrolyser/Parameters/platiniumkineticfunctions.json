@@ -14,13 +14,13 @@
       "value" : 1.5e-11,
       "unit" : "mol/((centi*meter)^2)"},
     "k2m" : {
-      "value" : 4.2e-12,
+      "value" : 1.25e-12,
       "unit" : "mol/((centi*meter)^2)"},
     "k3p" : {
       "value" : 3e-10,
       "unit" : "mol/((centi*meter)^2)"},
     "k3m" : {
-      "value" : 6.2e-12,
+      "value" : 2.0833e-12,
       "unit" : "mol/((centi*meter)^2)"},
     "chargeTransferCoefficient" :  0.5}},
  "computeElyteRate" : {
@@ -39,13 +39,13 @@
        "value" : 1.5e-11,
        "unit" : "mol/((centi*meter)^2)"},
      "k2m" : {
-       "value" : 4.2e-12,
+       "value" : 1.25e-12,
        "unit" : "mol/((centi*meter)^2)"},
      "k3p" : {
        "value" : 3e-10,
        "unit" : "mol/((centi*meter)^2)"},
      "k3m" : {
-       "value" : 6.2e-12,
+       "value" : 2.0833e-12,
        "unit" : "mol/((centi*meter)^2)"},
      "chargeTransferCoefficient" :  0.5}}}
 
