@@ -17,8 +17,10 @@
    "PorousTransportLayer" : {
      "length" : 650e-6,
      "cellsize" : 5e-6,
-     "externalBoundaryInactiveWidthFraction" : 0.33,
-     "internalBoundaryInactiveWidthFraction" : 0.1},
+     "solidWidthFractoin" : 0.33,
+     "internalBoundaryInactiveSolidWidthFraction" : 0.33,
+     "externalBoundaryInactiveSolidWidthFraction" : 0.1,
+     },
    "CatalystLayer" : {
      "length" : 10e-6,
      "cellsize" : 0.1e-6}},
@@ -26,8 +28,9 @@
    "PorousTransportLayer" : {
      "length" : 400e-6,
      "cellsize" : 5e-6,
-     "externalBoundaryInactiveWidthFraction" : 0.33,
-     "internalBoundaryInactiveWidthFraction" : 0.1},
+     "solidWidthFractoin" : 0.33,
+     "internalBoundaryInactiveSolidWidthFraction" : 0.33,
+     "externalBoundaryInactiveSolidWidthFraction" : 0.1,},
    "CatalystLayer" : {
      "length" : 10e-6,
      "cellsize" : 0.1e-6}}

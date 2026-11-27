@@ -41,7 +41,7 @@
                   "description" : "ionomer volume fraction at the external boundary of the hydrogen catalyst layer"}}},
             "internalBoundaryWidthFractions" : {
               "type" : "object",
-              "description" : "Used only by the 1D-linear geometry case. Ionomer volume fraction at the internal boundary (interface with the bulk membrane) of each catalyst-layer region, where the ramp from externalBoundaryWidthFractions ends. The catalyst solid fraction at that point is the total solid volume fraction minus this value, so a value strictly below the total leaves a non-zero catalyst solid there.",
+              "description" : "Used only by the 1D-linear geometry case. Ionomer volume fraction at the internal boundary (interface with the bulk membrane) of each catalyst-layer region, where the ramp from externalBoundaryWidthFractions ends. The ionomer is the active phase, so this value added to the inactive solid volume fraction of the porous transport layer at the same point gives the total solid volume fraction there.",
               "properties" : {
                 "oxygenCatalystSide" : {
                   "$ref": "PhysicalQuantity.schema.json",
@@ -74,12 +74,16 @@
               "$ref" : "#/$defs/dim"},
             {
               "properties" : {
-                "externalBoundaryInactiveSolidWidthFraction" : {
+                "solidWidthFraction" : {
                   "$ref": "PhysicalQuantity.schema.json",
-                  "description" : "In the 1D-linear and 1D geometry case. Total solid volume fraction of the porous transport layer at the external boundary (interface with the plain porous transport layer) of the catalyst-layer region, from which it is ramped linearly to internalBoundaryWidthFraction at the internal boundary (interface with the bulk membrane). The catalyst solid alone is this value minus the ionomer volume fraction at the same point."},
+                  "description" : "volume fraction of the (inactive) solid phase in the plain PTL region"
+                }
                 "internalBoundaryInactiveSolidWidthFraction" : {
                   "$ref": "PhysicalQuantity.schema.json",
-                  "description" : "In the 1D model this is the value of the solid inactive phase of the PTL in the Catalyst region. In the 1D-linear geometry case, this is the value of the of solid inactive phase of the PTL at the interface with the membrane and the same value for the whole region is obtained by linear interpolation"}}}]
+                  "description" : "In the 1D-linear and 1D geometry case. Volume fraction of the inactive solid phase of the porous transport layer, outside the catalyst-layer region and at the external boundary (interface with the plain porous transport layer) of that region. In the 1D-linear case it is ramped linearly from there to internalBoundaryInactiveSolidWidthFraction at the internal boundary (interface with the bulk membrane). The total solid volume fraction is this value plus the ionomer volume fraction, the ionomer being the active phase."},
+                "externalBoundaryInactiveSolidWidthFraction" : {
+                  "$ref": "PhysicalQuantity.schema.json",
+                  "description" : "In the 1D model this is the value of the solid inactive phase of the PTL in the Catalyst region. In the 1D-linear geometry case, this is the value of the of solid inactive phase of the PTL at the interface with the membrane and the same value for the whole region is obtained by linear interpolation. Added to the ionomer volume fraction at the same point, it is kept below one so that the catalyst-layer region stays porous."}}}]
         },
         "CatalystLayer" : {
           "$ref" : "#/$defs/dim"}
