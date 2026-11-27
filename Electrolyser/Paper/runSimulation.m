@@ -42,7 +42,7 @@ jsonstruct.(oer).(ctl).genericRateFunctions = jsonstruct_oer_kinetics;
 
 simsetup = setupElectrolyserSimulation(jsonstruct);
 
-model = simsetup.model
+model = simsetup.model;
 
 %%
 % We use the function :battmo:`rampupControl` to increase the current linearly in time
@@ -116,8 +116,9 @@ exportParameters(simsetup, outputdir, 'extraParams', extraparams);
 % model. The location is taken from the BATTMO_PAPER_DIR environment variable rather than hard-coded, so that this
 % script carries no path specific to one checkout.
 
-setenv('BATTMO_PAPER_DIR', '/home/xavier/Notes/2025-aem-paper')
-paperdir = getenv('BATTMO_PAPER_DIR');
+setPaperEnvironmentVariables();
+
+paperdir = getenv('PAPER_DIR');
 if ~isempty(paperdir) && exist(paperdir, 'dir')
     exportParameters(simsetup, paperdir, 'extraParams', extraparams);
 end
