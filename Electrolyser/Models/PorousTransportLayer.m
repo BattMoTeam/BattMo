@@ -118,6 +118,33 @@ classdef PorousTransportLayer < ElectronicComponent
 
         end
 
+        function jsonstruct = exportParams(model)
+
+            jsonstruct = exportParams@BaseModel(model);
+
+            fdnames = {'leverettCoefficients', ...
+                       'waterContactAngle', ...
+                       'tortuosity', ...
+                       'permeability', ...
+                       'species', ...
+                       'molecularWeight'};
+
+            for ifd = 1 : numel(fdnames)
+                fdname = fdnames{ifd};
+                jsonstruct.(fdname) = model.(fdname);
+            end
+
+            % stored per grid cell, collapsed back for reporting
+            cellfdnames = {'solidVolumeFraction'};
+
+            for ifd = 1 : numel(cellfdnames)
+                fdname = cellfdnames{ifd};
+                jsonstruct.(fdname) = exportCellParam(model.(fdname));
+            end
+
+        end
+
+
         function model = registerVarAndPropfuncNames(model)
 
         %% Declaration of the Dynamical Variables and Function of the model
