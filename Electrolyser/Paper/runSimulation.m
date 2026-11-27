@@ -96,6 +96,16 @@ extraparams = struct('OperatingConditions', struct('inletPressure'     , 1*atm  
 exportParameters(simsetup, outputdir, 'extraParams', extraparams);
 
 %%
+% If the paper source tree is available, we refresh its copy too, so that the committed tables stay in step with the
+% model. The location is taken from the BATTMO_PAPER_DIR environment variable rather than hard-coded, so that this
+% script carries no path specific to one checkout.
+
+paperdir = getenv('BATTMO_PAPER_DIR');
+if ~isempty(paperdir) && exist(paperdir, 'dir')
+    exportParameters(simsetup, paperdir, 'extraParams', extraparams);
+end
+
+%%
 % We extract the time, voltage and current values for each time step
 
 time = cellfun(@(state) state.time, states);
