@@ -105,24 +105,12 @@ classdef SaveScripts < handle
             filename = sc.cleanupstr(tblname);
             filename = sprintf('%s.csv', filename);
 
-            sc.checkDirectory();
-            
             filename = fullfile(sc.savedir, filename);
 
             writetable(T, filename);
             
         end
 
-        function checkDirectory(sc)
-
-            savedir = regexprep(sc.savedir, '^~', getenv('HOME'));
-            if ~exist(savedir, 'dir')
-                mkdir(savedir);
-            end
-            sc.savedir = savedir;
-
-        end
-         
         function T = saveOerPh(sc)
 
             varname      = {'OxygenEvolutionElectrode', 'PorousTransportLayer', 'concentrations', 2};

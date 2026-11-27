@@ -56,6 +56,7 @@ classdef CsvPlotScripts < handle
         width  = 800
         height = 600
 
+        % number of "dots" that will be taken from the comsol data when comparing the curves
         comsolPoints = 10;
         
     end
