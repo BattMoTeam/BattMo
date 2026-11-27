@@ -31,14 +31,24 @@
                   "description" : "volume fraction occipied by ionomer on the hydrogen electrode side"}}},
             "externalBoundaryWidthFractions" : {
               "type" : "object",
-              "description" : "Used only by the 1D-linear geometry case. Ionomer volume fraction value at the external boundary (interface with the plain porous transport layer) of each catalyst-layer region, from which the ionomer volume fraction is ramped up linearly to 1 at the internal boundary (interface with the bulk membrane). Kept strictly positive to avoid a zero ionomer volume fraction there.",
+              "description" : "Used only by the 1D-linear geometry case. Ionomer volume fraction at the external boundary (interface with the plain porous transport layer) of each catalyst-layer region, from which the ionomer volume fraction is ramped linearly to internalBoundaryWidthFractions at the internal boundary (interface with the bulk membrane). Kept strictly positive to avoid a zero ionomer volume fraction there.",
               "properties" : {
                 "oxygenCatalystSide" : {
                   "$ref": "PhysicalQuantity.schema.json",
                   "description" : "ionomer volume fraction at the external boundary of the oxygen catalyst layer"},
                 "hydrogenCatalystSide" : {
                   "$ref": "PhysicalQuantity.schema.json",
-                  "description" : "ionomer volume fraction at the external boundary of the hydrogen catalyst layer"}}}}}]},
+                  "description" : "ionomer volume fraction at the external boundary of the hydrogen catalyst layer"}}},
+            "internalBoundaryWidthFractions" : {
+              "type" : "object",
+              "description" : "Used only by the 1D-linear geometry case. Ionomer volume fraction at the internal boundary (interface with the bulk membrane) of each catalyst-layer region, where the ramp from externalBoundaryWidthFractions ends. The catalyst solid fraction at that point is the total solid volume fraction minus this value, so a value strictly below the total leaves a non-zero catalyst solid there.",
+              "properties" : {
+                "oxygenCatalystSide" : {
+                  "$ref": "PhysicalQuantity.schema.json",
+                  "description" : "ionomer volume fraction at the internal boundary of the oxygen catalyst layer"},
+                "hydrogenCatalystSide" : {
+                  "$ref": "PhysicalQuantity.schema.json",
+                  "description" : "ionomer volume fraction at the internal boundary of the hydrogen catalyst layer"}}}}}]},
     "OxygenEvolutionElectrode" : {
       "$ref" : "#/$defs/EvolutionElectrode"},
     "HydrogenEvolutionElectrode" : {
