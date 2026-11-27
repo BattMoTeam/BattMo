@@ -324,6 +324,14 @@
     {
       "path": "OperatingConditions.inletConcentration",
       "unit": "\\mole\\per\\cubic\\meter"
+    },
+    {
+      "path": "Geometry.ionomerFractionAtPtlBoundary",
+      "unit": ""
+    },
+    {
+      "path": "Geometry.ionomerFractionAtMembraneBoundary",
+      "unit": ""
     }
   ]
 }

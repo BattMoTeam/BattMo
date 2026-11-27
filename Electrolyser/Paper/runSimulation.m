@@ -90,8 +90,15 @@ save(filename, 'states', 'simsetup');
 % concentration are passed explicitly because they are hard-coded in Electrolyser.setupBcAndInitialState rather than
 % held as model parameters.
 
+% The catalyst-layer ionomer endpoints are geometry, consumed by the grid rather than held as model parameters, so
+% they are passed through from the json that configured this run.
+
+inmwf = jsonstruct.(inm);
+
 extraparams = struct('OperatingConditions', struct('inletPressure'     , 1*atm            , ...
-                                                   'inletConcentration', 1000*mol/meter^3));
+                                                   'inletConcentration', 1000*mol/meter^3), ...
+                     'Geometry'           , struct('ionomerFractionAtPtlBoundary'     , inmwf.externalBoundaryWidthFractions.oxygenCatalystSide, ...
+                                                   'ionomerFractionAtMembraneBoundary', inmwf.internalBoundaryWidthFractions.oxygenCatalystSide));
 
 exportParameters(simsetup, outputdir, 'extraParams', extraparams);
 
