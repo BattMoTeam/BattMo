@@ -180,7 +180,9 @@ function name = macroName(path)
         path = strrep(path, digits{i, 1}, digits{i, 2});
     end
 
-    parts = strsplit(path, '.');
+    % Underscores are not legal in a control sequence name, so a path segment such
+    % as include_dissolution is camel-cased rather than carried through.
+    parts = strsplit(path, {'.', '_'});
     for i = 1 : numel(parts)
         if ~isempty(parts{i})
             parts{i}(1) = upper(parts{i}(1));
@@ -188,6 +190,10 @@ function name = macroName(path)
     end
 
     name = ['param' strjoin(parts, '')];
+
+    if ~all(isletter(name))
+        error('exportParameters: macro name "%s" from path "%s" is not letters only', name, path);
+    end
 
 end
 
