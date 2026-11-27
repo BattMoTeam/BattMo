@@ -88,13 +88,20 @@ function inputparams = setupElectrolyserGridFromJson(inputparams, jsonstruct)
         % each catalyst-layer region:
         %
         %  - the ionomer volume fraction goes from IonomerMembrane.externalBoundaryWidthFractions
-        %    at E to 1 at I (a strictly positive value at E avoids a zero ionomer
-        %    volume fraction, which would make the ionomer concentration variables
-        %    (computed as amount/volumeFraction) blow up there)
+        %    at E to IonomerMembrane.internalBoundaryWidthFractions at I (a strictly
+        %    positive value at E avoids a zero ionomer volume fraction, which would
+        %    make the ionomer concentration variables (computed as
+        %    amount/volumeFraction) blow up there)
         %  - the porous transport layer (total) solid volume fraction goes from its
         %    (constant) plain-layer value at E up to (1 - extra_pore_space) at I, since the ionomer that
         %    fills the pore space there counts as solid. We add extra_pore_space to avoid problems with
         %    zero pore space
+        %
+        % The catalyst solid alone is the difference between the two, so at I it is
+        % (1 - extra_pore_space) - internalBoundaryWidthFractions. Keeping the
+        % internal boundary fraction below (1 - extra_pore_space) leaves a non-zero
+        % catalyst solid fraction there, matching the COMSOL implementation, where
+        % the two fractions are carried separately as eps_M and eps_S.
         %
         % The catalyst-layer width fractions from the json file
         % (CatalystLayer.widthFraction, IonomerMembrane.widthFractions) are not
@@ -115,6 +122,7 @@ function inputparams = setupElectrolyserGridFromJson(inputparams, jsonstruct)
                 side = 'hydrogenCatalystSide';
             end
             w_E = jsonstruct.(inm).externalBoundaryWidthFractions.(side);
+            w_I = jsonstruct.(inm).internalBoundaryWidthFractions.(side);
 
             widthFraction_ptl = jsonstruct.(elde).(ptl).widthFraction;
             svf_elde = widthFraction_ptl*ones(inputparams.(elde).(ptl).G.getNumberOfCells(), 1);
@@ -145,7 +153,11 @@ function inputparams = setupElectrolyserGridFromJson(inputparams, jsonstruct)
             % avoid convergence issue
             extra_pore_space = 0.1;
             svf_elde(ptlctl_coupterm.couplingcells(:, 1)) = widthFraction_ptl + (1 - extra_pore_space - widthFraction_ptl).*s;
-            vf_inm(eldeinm_coupterm.couplingcells(:, 2)) = w_E + (1 - extra_pore_space - w_E).*s;
+            vf_inm(eldeinm_coupterm.couplingcells(:, 2)) = w_E + (w_I - w_E).*s;
+
+            assert(w_I <= 1 - extra_pore_space, ...
+                   ['IonomerMembrane.internalBoundaryWidthFractions.%s exceeds the total solid volume ' ...
+                    'fraction at the same point, which would give a negative catalyst solid fraction'], side);
 
             inputparams.(elde).(ptl).solidVolumeFraction = svf_elde;
 
