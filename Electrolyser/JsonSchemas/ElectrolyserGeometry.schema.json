@@ -10,7 +10,7 @@
       "properties" : {
         "case" : {
           "type" : "string",
-          "description" : "Type of the geometry. 1D uses piecewise-constant ionomer/catalyst volume fractions in the catalyst-layer regions; 1D-linear uses piecewise-linear profiles instead (ignoring the catalyst-layer width fractions).",
+          "description" : "Type of the geometry. 1D uses piecewise-constant ionomer/catalyst volume fractions in the catalyst-layer regions, given by widthFraction and widthFractions; 1D-linear ramps them linearly instead, between the external and internal boundary width fractions.",
           "enum" : ["1D", "1D-linear"],
           "comment" : "For the moment we only have implemented support of 1D models"}}},
     "IonomerMembrane" :  {
@@ -86,7 +86,13 @@
               "properties" : {
                 "widthFraction" : {
                   "$ref": "PhysicalQuantity.schema.json",
-                  "description" : "volume fraction occupied by catalyst layer transport layer"}}}]
+                  "description" : "volume fraction occupied by catalyst layer transport layer"},
+                "externalBoundaryWidthFraction" : {
+                  "$ref": "PhysicalQuantity.schema.json",
+                  "description" : "Used only by the 1D-linear geometry case. Catalyst solid volume fraction at the external boundary (interface with the plain porous transport layer) of the catalyst-layer region, from which the catalyst solid volume fraction is ramped linearly to internalBoundaryWidthFraction at the internal boundary (interface with the bulk membrane). Added to the ionomer volume fraction at the same point, it gives the total solid volume fraction there, which need not match the width fraction of the plain porous transport layer."},
+                "internalBoundaryWidthFraction" : {
+                  "$ref": "PhysicalQuantity.schema.json",
+                  "description" : "Used only by the 1D-linear geometry case. Catalyst solid volume fraction at the internal boundary (interface with the bulk membrane) of the catalyst-layer region, where the ramp from externalBoundaryWidthFraction ends. Together with the ionomer volume fraction at the same point, it is kept strictly below one so that some pore space is left."}}}]
         }
       }
     }
