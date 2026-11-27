@@ -83,6 +83,34 @@ classdef CatalystLayer < BaseModel
             
         end
 
+        function jsonstruct = exportParams(model)
+
+            jsonstruct = exportParams@BaseModel(model);
+
+            fdnames = {'referenceExchangeCurrentDensity', ...
+                       'standardEquilibriumPotential', ...
+                       'referencePotential', ...
+                       'referencePressure', ...
+                       'species', ...
+                       'numberOfElectronsTransferred', ...
+                       'chargeTransferCoefficient', ...
+                       'ionomerFractionArea', ...
+                       'referenceVolumetricSurfaceArea', ...
+                       'tortuosity', ...
+                       'include_dissolution'};
+
+            for ifd = 1 : numel(fdnames)
+                fdname = fdnames{ifd};
+                jsonstruct.(fdname) = model.(fdname);
+            end
+
+            if model.useGenericRateFunction
+                jsonstruct.genericRateFunctions = model.genericRateFunctions;
+            end
+
+        end
+
+
         function model = registerVarAndPropfuncNames(model)
 
         %% Declaration of the Dynamical Variables and Function of the model

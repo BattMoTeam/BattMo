@@ -40,6 +40,29 @@ classdef EvolutionElectrode < BaseModel
 
         end
 
+        function jsonstruct = exportParams(model)
+
+            jsonstruct = exportParams@BaseModel(model);
+
+            % The two type strings are consumed by the constructor and not stored, so we recover them from
+            % the class of the submodel they selected.
+            switch class(model.PorousTransportLayer)
+              case 'HydrogenPorousTransportLayer'
+                jsonstruct.porousTransportLayerType = 'Hydrogen';
+              case 'OxygenPorousTransportLayer'
+                jsonstruct.porousTransportLayerType = 'Oxygen';
+            end
+
+            switch class(model.CatalystLayer)
+              case 'PlatiniumCatalystLayer'
+                jsonstruct.catalystLayerType = 'Platinium';
+              case 'IridiumCatalystLayer'
+                jsonstruct.catalystLayerType = 'Iridium';
+            end
+
+        end
+
+
 
         function model = registerVarAndPropfuncNames(model)
 

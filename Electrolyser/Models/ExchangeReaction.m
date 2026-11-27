@@ -26,6 +26,22 @@ classdef ExchangeReaction < BaseModel
             
         end
 
+        function jsonstruct = exportParams(model)
+
+            jsonstruct = exportParams@BaseModel(model);
+
+            fdnames = {'exchangeReactionRate', ...
+                       'OH', ...
+                       'ionomerSorptionCoefficient'};
+
+            for ifd = 1 : numel(fdnames)
+                fdname = fdnames{ifd};
+                jsonstruct.(fdname) = model.(fdname);
+            end
+
+        end
+
+
         function model = registerVarAndPropfuncNames(model)
 
         %% Declaration of the Dynamical Variables and Function of the model
