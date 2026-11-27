@@ -81,8 +81,8 @@ function inputparams = setupElectrolyserGridFromJson(inputparams, jsonstruct)
         gen = ElectrolyserGridGenerator1D(xs, cxs);
         inputparams = gen.updateElectrolyserInputParams(inputparams);
 
-        % Piecewise-linear ionomer / porous transport layer volume fractions in
-        % the catalyst-layer regions. Let E and I denote, respectively, the
+        % Piecewise-linear ionomer / catalyst volume fractions in the
+        % catalyst-layer regions. Let E and I denote, respectively, the
         % external boundary (interface with the plain porous transport layer)
         % and internal boundary (interface with the bulk ionomer membrane) of
         % each catalyst-layer region:
@@ -92,18 +92,18 @@ function inputparams = setupElectrolyserGridFromJson(inputparams, jsonstruct)
         %    positive value at E avoids a zero ionomer volume fraction, which would
         %    make the ionomer concentration variables (computed as
         %    amount/volumeFraction) blow up there)
-        %  - the porous transport layer (total) solid volume fraction goes from its
-        %    (constant) plain-layer value at E up to (1 - extra_pore_space) at I, since the ionomer that
-        %    fills the pore space there counts as solid. We add extra_pore_space to avoid problems with
-        %    zero pore space
+        %  - the catalyst solid volume fraction goes from CatalystLayer.externalBoundaryWidthFraction
+        %    at E to CatalystLayer.internalBoundaryWidthFraction at I
         %
-        % The catalyst solid alone is the difference between the two, so at I it is
-        % (1 - extra_pore_space) - internalBoundaryWidthFractions. Keeping the
-        % internal boundary fraction below (1 - extra_pore_space) leaves a non-zero
-        % catalyst solid fraction there, matching the COMSOL implementation, where
-        % the two fractions are carried separately as eps_M and eps_S.
+        % The porous transport layer (total) solid volume fraction is the sum of the
+        % two, since the ionomer that fills the pore space there counts as solid. The
+        % two fractions are kept separate, matching the COMSOL implementation, where
+        % they are carried as eps_M and eps_S. Their sum is required to stay below one,
+        % so that some pore space is left; a zero pore space gives convergence problems.
+        % The sum at E need not match the width fraction of the plain porous transport
+        % layer, so the total solid volume fraction may jump at that interface.
         %
-        % The catalyst-layer width fractions from the json file
+        % The piecewise-constant width fractions from the json file
         % (CatalystLayer.widthFraction, IonomerMembrane.widthFractions) are not
         % used here.
 
@@ -123,6 +123,9 @@ function inputparams = setupElectrolyserGridFromJson(inputparams, jsonstruct)
             end
             w_E = jsonstruct.(inm).externalBoundaryWidthFractions.(side);
             w_I = jsonstruct.(inm).internalBoundaryWidthFractions.(side);
+
+            wctl_E = jsonstruct.(elde).(ctl).externalBoundaryWidthFraction;
+            wctl_I = jsonstruct.(elde).(ctl).internalBoundaryWidthFraction;
 
             widthFraction_ptl = jsonstruct.(elde).(ptl).widthFraction;
             svf_elde = widthFraction_ptl*ones(inputparams.(elde).(ptl).G.getNumberOfCells(), 1);
@@ -149,15 +152,12 @@ function inputparams = setupElectrolyserGridFromJson(inputparams, jsonstruct)
                 s = (x(end) - x) ./ (x(end) - x(1));
             end
 
-            % We add a some pore space at the interface between the between the ionomer and catalyst layer to
-            % avoid convergence issue
-            extra_pore_space = 0.1;
-            svf_elde(ptlctl_coupterm.couplingcells(:, 1)) = widthFraction_ptl + (1 - extra_pore_space - widthFraction_ptl).*s;
+            svf_elde(ptlctl_coupterm.couplingcells(:, 1)) = (wctl_E + w_E) + ((wctl_I + w_I) - (wctl_E + w_E)).*s;
             vf_inm(eldeinm_coupterm.couplingcells(:, 2)) = w_E + (w_I - w_E).*s;
 
-            assert(w_I <= 1 - extra_pore_space, ...
-                   ['IonomerMembrane.internalBoundaryWidthFractions.%s exceeds the total solid volume ' ...
-                    'fraction at the same point, which would give a negative catalyst solid fraction'], side);
+            assert(wctl_E + w_E < 1 && wctl_I + w_I < 1, ...
+                   ['The catalyst layer and ionomer width fractions of %s sum to one or more at a boundary of ' ...
+                    'the catalyst layer, which leaves no pore space there'], elde);
 
             inputparams.(elde).(ptl).solidVolumeFraction = svf_elde;
 
