@@ -2,6 +2,10 @@ classdef IridiumKineticFunctions
 
     properties
 
+    % Naming follows the Supporting Information of the paper, where K1 is the constant in the *denominator* of the
+    % rate expression and K2 the prefactor. That is the opposite of what the names suggest, and the reverse of the
+    % COMSOL implementation, where the prefactor is K11 and the denominator constant K12. Do not swap them.
+
         K1
         K2
          
