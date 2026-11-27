@@ -86,6 +86,16 @@ filename = fullfile(outputdir, ['output_' datestr(now, 'yyyymmdd_HHMMSS') '.mat'
 save(filename, 'states', 'simsetup');
 
 %%
+% We regenerate the parameter tables of the paper from the model that just ran. The inlet pressure and electrolyte
+% concentration are passed explicitly because they are hard-coded in Electrolyser.setupBcAndInitialState rather than
+% held as model parameters.
+
+extraparams = struct('OperatingConditions', struct('inletPressure'     , 1*atm            , ...
+                                                   'inletConcentration', 1000*mol/meter^3));
+
+exportParameters(simsetup, outputdir, 'extraParams', extraparams);
+
+%%
 % We extract the time, voltage and current values for each time step
 
 time = cellfun(@(state) state.time, states);
