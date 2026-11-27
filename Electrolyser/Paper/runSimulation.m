@@ -12,6 +12,7 @@ jsonstruct_geometry.Geometry.case = '1D-linear';
 jsonstruct = mergeStructs({jsonstruct_material, ...
                            jsonstruct_geometry});
 
+
 %%
 % We define shortcuts for the different submodels.
 inm = 'IonomerMembrane';
@@ -20,6 +21,13 @@ oer = 'OxygenEvolutionElectrode';
 ptl = 'PorousTransportLayer';
 exr = 'ExchangeReaction';
 ctl = 'CatalystLayer';
+
+jsonstruct = removeStructFields(jsonstruct, ...
+                                {oer, ctl, 'referenceExchangeCurrentDensity'}, ...
+                                {her, ctl, 'referenceExchangeCurrentDensity'}, ...
+                                {oer, ctl, 'numberOfElectronsTransferred'}, ...
+                                {her, ctl, 'numberOfElectronsTransferred'}, ...
+                                {oer, ctl, 'chargeTransferCoefficient'});
 
 %%
 % We add the kinetic functions to the json structure. The kinetic functions are defined in a separate json file
@@ -107,6 +115,7 @@ exportParameters(simsetup, outputdir, 'extraParams', extraparams);
 % model. The location is taken from the BATTMO_PAPER_DIR environment variable rather than hard-coded, so that this
 % script carries no path specific to one checkout.
 
+setenv('BATTMO_PAPER_DIR', '/home/xavier/Notes/2025-aem-paper')
 paperdir = getenv('BATTMO_PAPER_DIR');
 if ~isempty(paperdir) && exist(paperdir, 'dir')
     exportParameters(simsetup, paperdir, 'extraParams', extraparams);
