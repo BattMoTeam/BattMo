@@ -3,19 +3,25 @@ classdef CsvPlotScripts < handle
     properties
 
         dosave       = false;
-        battmocsvdir = '/home/xavier/Notes/2025-aem-paper/BattMo_results/';
-        comsolcsvdir = '/home/xavier/Notes/2025-aem-paper/COMSOL_results_2026_11_9/';
-        savedir      = '/home/xavier/Notes/2025-aem-paper/figs_comparison';
 
-        files = {'H2 Pressure in Hydrogen Electrode'      , 'H2PressureinHydrogenElectrode.csv'     , 'Comsol_H2_GasPressure.csv';
-                 'O2 Pressure in Oxygen Electrode'        , 'O2PressureinOxygenElectrode.csv'       , 'Comsol_O2_GasPressure.csv';
-                 'OH concentration in Oxygen Electrode'   , 'OHconcentrationinOxygenElectrode.csv'  , 'Comsol_OH_concentration_anode.csv';
-                 'OH concentration in Hydrogen Electrode' , 'OHconcentrationinHydrogenElectrode.csv', 'Comsol_OH_concentration_cathode.csv';
+        % see function Electrolyser/Paper/setPaperEnvironmentVariables.m for the setup of these environment variable
+        battmocsvdir = getenv('PAPER_BATTMO_RESULTS_DIR'); % directory where the csv output battmo result files are saved
+        comsolcsvdir = getenv('PAPER_COMSOL_RESULTS_DIR'); % directory where the csv output COMSOL result files are saved
+        savedir      = fullfile(getenv('PAPER_DIR'), 'figs_comparison');
+
+        % This number corresponds to the number of profiles saved in the csv COMSOL output
+        comsolNumberOfProfiles = 11;
+
+        % The second and third columns give the name of the csv files for BattMo and COMSOL, respectively
+        files = {'H2 Pressure in Hydrogen Electrode'      , 'H2PressureinHydrogenElectrode.csv'     , 'P_H2_cathode_profile.csv';
+                 'O2 Pressure in Oxygen Electrode'        , 'O2PressureinOxygenElectrode.csv'       , 'P_O2_anode_profile.csv';
+                 'OH concentration in Oxygen Electrode'   , 'OHconcentrationinOxygenElectrode.csv'  , 'c_OH_anode_profile.csv';
+                 'OH concentration in Hydrogen Electrode' , 'OHconcentrationinHydrogenElectrode.csv', 'c_OH_cathode_profile.csv';
                  'pH distribution in Oxygen Electrode'    , 'pHdistributioninOxygenElectrode.csv'   , 'Comsol_pH_anode.csv';
                  'pH distribution in Hydrogen Electrode'  , 'pHdistributioninHydrogenElectrode.csv' , 'Comsol_pH_cathode.csv';
-                 'Water Activity in Membrane'             , 'WaterActivityinMembrane.csv'           , 'Comsol_WaterActivity_IonomerMembrane.csv';
-                 'Water Concentration in Membrane'        , 'WaterConcentrationinMembrane.csv'      , 'Comsol_WaterConcentration_IonomerMembrane.csv';
-                 'Voltage'                                , 'voltage.csv'                           , 'Comsol_Cell_Voltage.csv'};
+                 'Water Activity in Membrane'             , 'WaterActivityinMembrane.csv'           , 'aw_profile.csv';
+                 'Water Concentration in Membrane'        , 'WaterConcentrationinMembrane.csv'      , 'phis_vs_time.csv';
+                 'Voltage'                                , 'voltage.csv'                           , 'polcurve_data.csv'};
 
         ylabels = {'H2 pressure / Pa', 
                    'O2 Pressure / Pa',
@@ -110,10 +116,12 @@ classdef CsvPlotScripts < handle
             
             inds = find(diff(vals(:, 1)) == 0);
             vals(inds, :) = [];
+
+            nop = cps.comsolNumberOfProfiles;
             
-            x = reshape(vals(:, 1), [], 5);
+            x = reshape(vals(:, 1), [], nop);
             x = x(:, 1);
-            vals = reshape(vals(:, 2), [], 5);
+            vals = reshape(vals(:, 2), [], nop);
             vals = [x, vals];
             vals(any(isnan(vals), 2), :) = [];
             
@@ -178,8 +186,9 @@ classdef CsvPlotScripts < handle
                 for ival = 1 : size(vals_comsol, 2) - 1;
 
                     val = vals_comsol(:, ival + 1);
-                    plot(x/(milli*meter), val, 'o', 'color', cmap(ival, :));
-
+                    % plot(x/(milli*meter), val, 'o', 'color', cmap(ival, :));
+                    plot(x/(milli*meter), val, 'o');
+                    
                 end
 
             end
