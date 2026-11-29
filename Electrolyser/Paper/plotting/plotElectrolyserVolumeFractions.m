@@ -114,6 +114,8 @@ for icomp = 1 : numel(components)
     Y(:, icomp) = interp1(xs{icomp}, vfs{icomp}, xcommon, 'linear', 0);
 end
 
+%%
+% For the PTL, the solid volume fraction is the total solid volume fraction, which includes the catalytic part. We remove it here
 Y(:, 1) = max(Y(:, 1) - Y(:, 3), 0);
 Y(:, 2) = max(Y(:, 2) - Y(:, 3), 0);
 
