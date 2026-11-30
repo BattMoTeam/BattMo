@@ -105,6 +105,10 @@ classdef SaveScripts < handle
             filename = sc.cleanupstr(tblname);
             filename = sprintf('%s.csv', filename);
 
+            if ~exist(sc.savedir, 'dir')
+                mkdir(sc.savedir);
+            end
+
             filename = fullfile(sc.savedir, filename);
 
             writetable(T, filename);
