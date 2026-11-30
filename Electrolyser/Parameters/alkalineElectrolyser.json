@@ -27,7 +27,7 @@
         "OH": {
           "molecularWeight": 0.0170068,
           "partialMolarVolume": -3.98e-6,
-          "diffusionCoefficient": 3.5e-9,
+          "diffusionCoefficient": 2.8541e-9,
           "transference": 0.728,
           "chargeNumber": -1
         },
@@ -81,7 +81,7 @@
         "OH": {
           "molecularWeight": 0.0170068,
           "partialMolarVolume": -3.98e-6,
-          "diffusionCoefficient": 3.5e-9,
+          "diffusionCoefficient": 2.8541e-9,
           "transference": 0.728,
           "chargeNumber": -1
         },
