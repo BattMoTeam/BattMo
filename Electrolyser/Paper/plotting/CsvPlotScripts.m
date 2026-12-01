@@ -21,6 +21,11 @@ classdef CsvPlotScripts < handle
         % plotting; otherwise the two sets of curves are at different currents.
         battmoProfileTimes = 2 : 2 : 10;
 
+        % Colormap used to encode the current density. parula is not perceptually uniform and its
+        % yellow end reproduces poorly in print and on projectors, so we use a perceptually uniform
+        % map instead. Accepted values are 'viridis' and 'cividis'; see perceptualColormap.
+        colormapName = 'viridis';
+
         % The second and third columns give the name of the csv files for BattMo and COMSOL, respectively
         files = {'H2 Pressure in Hydrogen Electrode'      , 'H2PressureinHydrogenElectrode.csv'     , 'P_H2_cathode_profile.csv';
                  'O2 Pressure in Oxygen Electrode'        , 'O2PressureinOxygenElectrode.csv'       , 'P_O2_anode_profile.csv';
@@ -183,7 +188,7 @@ classdef CsvPlotScripts < handle
 
             vals_battmo = cps.loadBattMoData(inddata);
 
-            cmap = parula(size(vals_battmo, 2) - 1);
+            cmap = cps.perceptualColormap(cps.colormapName, size(vals_battmo, 2) - 1);
 
             x = vals_battmo(:, 1);
             
@@ -213,7 +218,7 @@ classdef CsvPlotScripts < handle
 
             end
             
-            colormap(cmap)
+            colormap(cps.perceptualColormap(cps.colormapName, 256))
             hColorbar = colorbar;
             caxis([0 3]);
             hTitle = get(hColorbar, 'Title');
@@ -298,6 +303,62 @@ classdef CsvPlotScripts < handle
 
 
     methods (Static)
+
+        function cmap = perceptualColormap(name, n)
+        % Perceptually uniform colormaps, tabulated at 16 anchor points and interpolated. Both have
+        % monotonically increasing lightness, so they stay readable in greyscale print and on a
+        % projector, which parula does not.
+
+            switch lower(name)
+              case 'viridis'
+                anchors = [0.2670, 0.0049, 0.3294
+                           0.2827, 0.1002, 0.4222
+                           0.2771, 0.1852, 0.4899
+                           0.2539, 0.2653, 0.5300
+                           0.2220, 0.3392, 0.5488
+                           0.1906, 0.4071, 0.5561
+                           0.1636, 0.4711, 0.5581
+                           0.1391, 0.5338, 0.5553
+                           0.1206, 0.5964, 0.5436
+                           0.1347, 0.6586, 0.5176
+                           0.2080, 0.7187, 0.4729
+                           0.3278, 0.7740, 0.4066
+                           0.4775, 0.8214, 0.3182
+                           0.6473, 0.8584, 0.2099
+                           0.8249, 0.8847, 0.1062
+                           0.9932, 0.9062, 0.1439];
+              case 'cividis'
+                anchors = [0.0000, 0.1351, 0.3048
+                           0.0000, 0.1816, 0.4219
+                           0.1176, 0.2259, 0.4343
+                           0.2089, 0.2725, 0.4248
+                           0.2794, 0.3187, 0.4230
+                           0.3422, 0.3649, 0.4286
+                           0.4014, 0.4118, 0.4407
+                           0.4584, 0.4596, 0.4605
+                           0.5179, 0.5085, 0.4727
+                           0.5821, 0.5587, 0.4681
+                           0.6482, 0.6106, 0.4548
+                           0.7162, 0.6644, 0.4324
+                           0.7860, 0.7204, 0.3996
+                           0.8578, 0.7790, 0.3533
+                           0.9322, 0.8402, 0.2859
+                           0.9957, 0.9093, 0.2178];
+              otherwise
+                error('Unknown colormap %s, expected viridis or cividis', name);
+            end
+
+            if n == 1
+                cmap = anchors(1, :);
+                return
+            end
+
+            src  = linspace(0, 1, size(anchors, 1));
+            dst  = linspace(0, 1, n);
+            cmap = interp1(src, anchors, dst);
+            cmap = min(max(cmap, 0), 1);
+            
+        end
         
         function str = cleanupstr(str)
 
