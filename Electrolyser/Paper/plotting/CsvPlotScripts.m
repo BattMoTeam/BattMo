@@ -12,6 +12,15 @@ classdef CsvPlotScripts < handle
         % This number corresponds to the number of profiles saved in the csv COMSOL output
         comsolNumberOfProfiles = 11;
 
+        % The times, in hours, of those profiles. The COMSOL export writes its plot groups at
+        % looplevelindices range(1, 10, 101) on a tlist of range(0, 0.1, 10) h, hence 0 : 10.
+        comsolProfileTimes = 0 : 10;
+
+        % The times, in hours, that BattMo writes, from SaveScripts.timestamps. Only the profiles
+        % common to both are comparable, so the COMSOL columns are restricted to these before
+        % plotting; otherwise the two sets of curves are at different currents.
+        battmoProfileTimes = 2 : 2 : 10;
+
         % The second and third columns give the name of the csv files for BattMo and COMSOL, respectively
         files = {'H2 Pressure in Hydrogen Electrode'      , 'H2PressureinHydrogenElectrode.csv'     , 'P_H2_cathode_profile.csv';
                  'O2 Pressure in Oxygen Electrode'        , 'O2PressureinOxygenElectrode.csv'       , 'P_O2_anode_profile.csv';
@@ -123,6 +132,16 @@ classdef CsvPlotScripts < handle
             x = reshape(vals(:, 1), [], nop);
             x = x(:, 1);
             vals = reshape(vals(:, 2), [], nop);
+
+            % keep only the profiles BattMo also writes, in the same order
+            [found, cols] = ismember(cps.battmoProfileTimes, cps.comsolProfileTimes);
+            if ~all(found)
+                warning(['COMSOL profile times %s do not cover the BattMo times %s; the comparison ', ...
+                         'plots only the ones that match'], mat2str(cps.comsolProfileTimes), ...
+                        mat2str(cps.battmoProfileTimes));
+            end
+            vals = vals(:, cols(found));
+
             vals = [x, vals];
             vals(any(isnan(vals), 2), :) = [];
             
@@ -187,8 +206,8 @@ classdef CsvPlotScripts < handle
                 for ival = 1 : size(vals_comsol, 2) - 1;
 
                     val = vals_comsol(:, ival + 1);
-                    % plot(x/(milli*meter), val, 'o', 'color', cmap(ival, :));
-                    plot(x/(milli*meter), val, 'o');
+                    plot(x/(milli*meter), val, 'o', 'color', cmap(ival, :), ...
+                         'markerfacecolor', 'w', 'linewidth', 1.5);
                     
                 end
 
