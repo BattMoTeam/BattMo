@@ -21,11 +21,6 @@ classdef CsvPlotScripts < handle
         % plotting; otherwise the two sets of curves are at different currents.
         battmoProfileTimes = 2 : 2 : 10;
 
-        % Colormap used to encode the current density. parula is not perceptually uniform and its
-        % yellow end reproduces poorly in print and on projectors, so we use a perceptually uniform
-        % map instead. Accepted values are 'viridis' and 'cividis'; see perceptualColormap.
-        colormapName = 'viridis';
-
         % The second and third columns give the name of the csv files for BattMo and COMSOL, respectively
         files = {'H2 Pressure in Hydrogen Electrode'      , 'H2PressureinHydrogenElectrode.csv'     , 'P_H2_cathode_profile.csv';
                  'O2 Pressure in Oxygen Electrode'        , 'O2PressureinOxygenElectrode.csv'       , 'P_O2_anode_profile.csv';
@@ -72,6 +67,11 @@ classdef CsvPlotScripts < handle
 
         % number of "dots" that will be taken from the comsol data when comparing the curves
         comsolPoints = 10;
+
+        % Colormap used to encode the current density. parula is not perceptually uniform and its
+        % yellow end reproduces poorly in print and on projectors, so we use a perceptually uniform
+        % map instead. Accepted values are 'viridis' and 'cividis'; see perceptualColormap.
+        colormapName = 'viridis';
         
     end
 
@@ -157,7 +157,7 @@ classdef CsvPlotScripts < handle
             filename = cps.files{ind, 3};
             filename = fullfile(cps.comsolcsvdir, filename);
             try
-                T = readtable(filename, 'NumHeaderLines', 8);
+                T = readtable(filename, 'NumHeaderLines', cps.countComsolHeaderLines(filename));
                 vals = table2array(T);
             catch
                 fprintf('Missing file: %s\n', filename);
@@ -246,43 +246,87 @@ classdef CsvPlotScripts < handle
                 func = @(x) x;
             end
 
-            h = figure();
-            set(h, 'position', [10, 10, 800, 450]);
-            hold on
-
             vals_battmo = cps.loadBattMoData(inddata);
-
-            t = vals_battmo(:, 1);
-            y = vals_battmo(:, 2);
-
-            plot(t, y, 'DisplayName', 'BattMo');
-
             vals_comsol = cps.loadComsolTimeData(inddata);
-            if ~isempty(vals_comsol)
-                t = vals_comsol(:, 1);
-                y = vals_comsol(:, 2);
-                plot(t, y, 'DisplayName', 'Comsol');
+
+            t_bm = vals_battmo(:, 1);
+            y_bm = vals_battmo(:, 2);
+
+            % The two curves lie almost on top of each other, so the upper panel alone does not say
+            % where or by how much they differ. The lower panel gives the relative difference, with
+            % the COMSOL curve interpolated onto the BattMo time points.
+            showdiff = ~isempty(vals_comsol);
+
+            h = figure();
+            if showdiff
+                set(h, 'position', [10, 10, 800, 600]);
+                tl = tiledlayout(h, 3, 1, 'TileSpacing', 'compact', 'Padding', 'compact');
+                ax1 = nexttile(tl, 1, [2, 1]);
+            else
+                set(h, 'position', [10, 10, 800, 450]);
+                ax1 = axes(h);
+            end
+            hold(ax1, 'on');
+
+            plot(ax1, t_bm, y_bm, 'DisplayName', 'BattMo');
+
+            if showdiff
+                t_cs = vals_comsol(:, 1);
+                y_cs = vals_comsol(:, 2);
+                plot(ax1, t_cs, y_cs, 'DisplayName', 'Comsol');
+            end
+
+            title(ax1, cps.files{inddata, 1});
+            ylabel(ax1, cps.ylabels{inddata});
+
+            hleg = legend(ax1);
+            set(hleg, 'Location', cps.locs{inddata});
+
+            if showdiff
+
+                % restrict to the overlap of the two time ranges before interpolating
+                tmin = max(min(t_bm), min(t_cs));
+                tmax = min(max(t_bm), max(t_cs));
+                keep = (t_bm >= tmin) & (t_bm <= tmax);
+
+                t_cmp   = t_bm(keep);
+                y_cmp   = y_bm(keep);
+                y_cs_at = interp1(t_cs, y_cs, t_cmp);
+
+                reldiff = 100*(y_cmp - y_cs_at)./y_cs_at;
+
+                ax2 = nexttile(tl, 3);
+                plot(ax2, t_cmp, reldiff, 'k');
+                yline(ax2, 0, ':', 'Color', [0.5, 0.5, 0.5]);
+                ylabel(ax2, 'rel. diff.  /  %');
+                xlabel(ax2, 'time  /  hour');
+                grid(ax2, 'on');
+
+                linkaxes([ax1, ax2], 'x');
+                xlim(ax1, [min(t_cmp), max(t_cmp)]);
+                set(ax1, 'XTickLabel', []);
+
+                fprintf('%s: max relative difference %.3g %%\n', cps.files{inddata, 1}, ...
+                        max(abs(reldiff)));
+            else
+                xlabel(ax1, 'time  /  hour');
             end
             
-            title(cps.files{inddata, 1});
-            xlabel('time  / hour');
-            ylabel(cps.ylabels{inddata});
-
-            h = legend();
-            set(h, 'Location', cps.locs{inddata});
-            
             if cps.dosave
-                cps.saveCurrentFig();
+                cps.saveCurrentFig(cps.files{inddata, 1});
             end
             
         end
 
 
-        function saveCurrentFig(cps)
+        function saveCurrentFig(cps, titlestr)
             
-            % Fetch the title of the current figure
-            hTitle = get(get(gca, 'Title'), 'String');
-            titlestr = cps.cleanupstr(hTitle);
+            if nargin < 2
+                % Fetch the title of the current figure. With a tiled layout gca is whichever tile
+                % was drawn last, which may carry no title, so the caller passes it instead.
+                titlestr = get(get(gca, 'Title'), 'String');
+            end
+            titlestr = cps.cleanupstr(titlestr);
             
             filetypes = {'fig', 'png'};
             
@@ -303,6 +347,25 @@ classdef CsvPlotScripts < handle
 
 
     methods (Static)
+
+        function n = countComsolHeaderLines(filename)
+        % COMSOL prefixes its exports with comment lines starting with %. The number of them
+        % differs between the probe tables and the line-graph exports, so we count rather than
+        % assume.
+
+            n = 0;
+            fid = fopen(filename, 'r');
+            if fid < 0
+                return
+            end
+            cleanup = onCleanup(@() fclose(fid));
+            line = fgetl(fid);
+            while ischar(line) && ~isempty(line) && line(1) == '%'
+                n = n + 1;
+                line = fgetl(fid);
+            end
+            
+        end
 
         function cmap = perceptualColormap(name, n)
         % Perceptually uniform colormaps, tabulated at 16 anchor points and interpolated. Both have
