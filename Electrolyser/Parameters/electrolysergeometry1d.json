@@ -18,7 +18,7 @@
      "length" : 650e-6,
      "cellsize" : 5e-6,
      "solidWidthFraction" : 0.33,
-     "internalBoundaryInactiveSolidWidthFraction" : 0.33,
+     "internalBoundaryInactiveSolidWidthFraction" : 0.23,
      "externalBoundaryInactiveSolidWidthFraction" : 0.1},
    "CatalystLayer" : {
      "length" : 10e-6,
@@ -28,7 +28,7 @@
      "length" : 400e-6,
      "cellsize" : 5e-6,
      "solidWidthFraction" : 0.33,
-     "internalBoundaryInactiveSolidWidthFraction" : 0.33,
+     "internalBoundaryInactiveSolidWidthFraction" : 0.23,
      "externalBoundaryInactiveSolidWidthFraction" : 0.1},
    "CatalystLayer" : {
      "length" : 10e-6,
