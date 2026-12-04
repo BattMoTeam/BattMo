@@ -17,11 +17,18 @@ classdef PlatiniumCatalystLayer < CatalystLayer
             model = registerVarAndPropfuncNames@CatalystLayer(model);
 
             % Assemble the reaction rate constants
-            fn = @() PlatiniumCatalystLayer.updateReactionRateConstants;
-            inputnames = {'cOHelyte', 'H2OaElyte', 'cOHinmr'};
-            model = model.registerPropFunction({'elyteReactionRateConstant', fn, inputnames});
-            model = model.registerPropFunction({'inmrReactionRateConstant', fn, inputnames});
-
+            if model.useGenericRateFunction
+                fn = @() CatalystLayer.genericUpdateReactionRates;
+                inputnames = {'volumetricSurfaceArea', 'cOHelyte', 'cOHinmr', 'H2OaElyte', 'H2OaInmr', 'etaElyte', 'etaInmr', 'pressureActiveGas', 'T'};
+                model = model.registerPropFunction({'elyteReactionRate', fn, inputnames});
+                model = model.registerPropFunction({'inmrReactionRate', fn, inputnames});
+            else
+                fn = @() PlatiniumCatalystLayer.updateReactionRateConstants;
+                inputnames = {'cOHelyte', 'H2OaElyte', 'cOHinmr'};
+                model = model.registerPropFunction({'elyteReactionRateConstant', fn, inputnames});
+                model = model.registerPropFunction({'inmrReactionRateConstant', fn, inputnames});
+            end
+            
             % Assemble equilibrium Potential for electrolyte
             fn = @() PlatiniumCatalystLayer.updateEelyte;
             inputnames = {'T', 'cOHelyte', 'pressureActiveGas', 'H2OaElyte'};
@@ -44,6 +51,29 @@ classdef PlatiniumCatalystLayer < CatalystLayer
 
         end
 
+        function state = genericUpdateReactionRates(model, state)
+
+            Xinmr = model.ionomerFractionArea;
+            
+            vsa       = state.volumetricSurfaceArea;
+            etaElyte  = state.etaElyte;
+            cOHelyte  = state.cOHelyte;
+            H2OaElyte = state.H2OaElyte;
+            etaInmr   = state.etaInmr;
+            cOHinmr   = state.cOHinmr;
+            H2OaInmr  = state.H2OaInmr;
+            T         = state.T;
+            pH2       = state.pressureActiveGas;
+
+            aOHelyte = cOHelyte/1000;
+            aOHinmr  = cOHinmr/1000;
+            aH2      = pH2/model.referencePressure;
+            
+            state.elyteReactionRate = (1 - Xinmr).*vsa.*model.computeElyteRate(etaElyte, H2OaElyte, aOHelyte, aH2, T);
+            state.inmrReactionRate  = Xinmr.*vsa.*model.computeIonomerRate(etaInmr, H2OaInmr, aOHinmr, aH2, T);
+            
+        end
+        
         function state = updateReactionRateConstants(model, state)
             
             j0   = model.referenceExchangeCurrentDensity;
@@ -66,16 +96,19 @@ classdef PlatiniumCatalystLayer < CatalystLayer
             T    = state.T;
             cOH  = state.cOHelyte;
             H2Oa = state.H2OaElyte;
-            
-            E0  = model.E0eff;
-            c0  = model.species.OH.referenceConcentration;
-            con = model.constants;
+            p    = state.pressureActiveGas;
 
+            E0   = model.E0eff;
+            c0   = model.species.OH.referenceConcentration;
+            con  = model.constants;
+            pref = model.referencePressure;
+            
             F  = con.F;
             R  = con.R;
 
-            state.Eelyte = E0 + R*T./(2*F).*log((H2Oa.^2).*(c0.^2).*(cOH.^-2));
-
+            % state.Eelyte = E0 + R*T./(2*F).*log((H2Oa.^2).*(c0.^2).*(cOH.^-2).*(p/pref).^(-1));
+            state.Eelyte = E0;
+            
         end
         
         function state = updateEinmr(model, state)
@@ -83,23 +116,26 @@ classdef PlatiniumCatalystLayer < CatalystLayer
             T    = state.T;
             cOH  = state.cOHinmr;
             H2Oa = state.H2OaInmr;
+            p    = state.pressureActiveGas;
             
-            E0  = model.E0eff;
-            c0  = model.species.OH.referenceConcentration;
-            con = model.constants;
-
+            E0   = model.E0eff;
+            c0   = model.species.OH.referenceConcentration;
+            con  = model.constants;
+            pref = model.referencePressure;
+            
             F  = con.F;
             R  = con.R;
 
-            state.Einmr = E0 + R*T./(2*F).*log((H2Oa.^2).*(c0.^2).*(cOH.^-2));
+            % state.Einmr = E0 + R*T./(2*F).*log((H2Oa.^2).*(c0.^2).*(cOH.^-2).*(p/pref).^(-1));
+            state.Einmr = E0;
             
         end
 
         
         function state =  updateSources(model, state)
 
-        % Reaction in Electrolyte : 2*H2O + 2*e- <<-> H2 + 2(OH-)_elyte
-        % Reaction in Membrane :    2*H2O + 2*e- <<-> H2 + 2(OH-)_inmr
+        % Reaction in Electrolyte : H2O + e- <<-> (1/2)*H2 + (OH-)_elyte
+        % Reaction in Membrane :    H2O + e- <<-> (1/2)*H2 + (OH-)_inmr
         % Here, the direction of the reaction that is indicated by the repeated arrow symbol corresponds to a positive computed reaction rate
 
             F = model.constants.F;
@@ -110,12 +146,12 @@ classdef PlatiniumCatalystLayer < CatalystLayer
 
             R = elyteR + inmrR;
             
-            state.activeGasSource = -R/F;
-            state.elyteH2Osource  = 2*elyteR/F;
-            state.inmrH2Osource   = 2*inmrR/F;
-            state.elyteOHsource   = -2*elyteR/F;
-            state.inmrOHsource    = -2*inmrR/F;
-            state.eSource         = -2*R.*vols; % in the term eSource, we multiply by the volumes, see unit ([A])
+            state.activeGasSource = -(1/2)*R/F;
+            state.elyteH2Osource  = elyteR/F;
+            state.inmrH2Osource   = inmrR/F;
+            state.elyteOHsource   = -elyteR/F;
+            state.inmrOHsource    = -inmrR/F;
+            state.eSource         = -R.*vols; % in the term eSource, we multiply by the volumes, see unit ([A])
             
         end
         

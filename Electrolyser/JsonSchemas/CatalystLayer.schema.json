@@ -19,6 +19,10 @@
       "description": "referance potential",
       "symbol": "Eref"
     },
+    "referencePressure": {
+      "$ref": "PhysicalQuantity.schema.json",
+      "description": "referance pressure. default value is 1 atmosphere"
+    },    
     "species": {
       "type": "object",
       "description": "description of the species",
@@ -64,9 +68,23 @@
       "description": "tortuosity",
       "symbol": "tau"
     },
-    "includeDissolution": {
+    "include_dissolution": {
       "type": "boolean",
       "description": "set to true if dissolution model is included"
+    },
+    "genericRateFunctions": {
+      "type": "object",
+      "description": "Micro-kinetic reaction rate functions, given per reaction site. Each entry is a function input in the 'class method' format, the class being instantiated with the given parameters and the method called to obtain the rate.",
+      "properties": {
+        "computeElyteRate": {
+          "$ref": "Function.schema.json",
+          "description": "rate of the reaction taking place in the electrolyte"
+        },
+        "computeIonomerRate": {
+          "$ref": "Function.schema.json",
+          "description": "rate of the reaction taking place in the ionomer"
+        }
+      }
     }
   }
 }

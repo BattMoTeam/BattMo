@@ -12,6 +12,8 @@ classdef Electrolyser < BaseModel
         couplingTerms
         couplingNames
 
+        % We write here the jsonstruct that has been processed when constructing inputparams
+        jsonstruct
 
     end
 
@@ -26,6 +28,8 @@ classdef Electrolyser < BaseModel
             fdnames = {'G' , ...
                        'couplingTerms'};
             model = dispatchParams(model, inputparams, fdnames);
+
+            model.jsonstruct = inputparams.buildStruct();
 
             model.OxygenEvolutionElectrode   = EvolutionElectrode(inputparams.OxygenEvolutionElectrode);
             model.HydrogenEvolutionElectrode = EvolutionElectrode(inputparams.HydrogenEvolutionElectrode);
@@ -106,7 +110,8 @@ classdef Electrolyser < BaseModel
                                                   'T'});
 
             model = model.removeVarNames({{her, ctl, 'I'}, ...
-                                          {her, ctl, 'eSource'}});
+                                          {her, ctl, 'eSource'}, ...
+                                          {her, ctl, 'chargeCons'}});
 
             
         end
@@ -141,13 +146,21 @@ classdef Electrolyser < BaseModel
 
                 elde = eldes{ielde};
 
+                nc = model.(elde).(ptl).G.getNumberOfCells();
+
                 % Compute density and partial molar volume using dedicated functions
                 % which are only used at initialisation. The partial molar volumes are kept constant for the remaining of
                 % the simulation (at least in current implementation!).
-                liqrho = model.(elde).(ptl).density(cOH, T);
-                Vs     = model.(elde).(ptl).partialMolarVolume(cOH, liqrho, T);
-
                 nc = model.(elde).(ptl).G.getNumberOfCells();
+                OHind = model.(elde).(ptl).liquidInd.OH;
+                
+                eldestate.concentrations{OHind} = cOH;
+                eldestate.T                     = T;
+                eldestate = model.(elde).(ptl).updateLiquidDensity(eldestate);
+
+                liqrho = eldestate.liqrho;
+
+                Vs = model.(elde).(ptl).partialMolarVolume(cOH, liqrho, T);
 
                 fun = @(s) leverett(model.(elde).(ptl).leverettCoefficients, s); % Define Leverett function handle
                 sLiquid = fzero(fun, 0.7); % Solve equilibrium liquid saturation
@@ -155,9 +168,8 @@ classdef Electrolyser < BaseModel
                 svf = model.(elde).(ptl).solidVolumeFraction;
                 lvf = sLiquid.*(1 - svf);
 
-                state.(elde).(ptl).liqeps    = sLiquid.*(1 - svf);
-                state.(elde).(ptl).OHceps    = cOH.*lvf;
-                state.(elde).(ptl).liqrhoeps = liqrho*lvf;
+                state.(elde).(ptl).liqeps = sLiquid.*(1 - svf);
+                state.(elde).(ptl).OHceps = cOH.*lvf;
 
                 % OBS : the following two values are not the ones that are finally assigned (only sent here so that dispatch functions can be used)
                 state.(elde).(ptl).phi = NaN*zeros(nc, 1);
@@ -223,10 +235,12 @@ classdef Electrolyser < BaseModel
 
             state.(her).(ptl).E   = 0;
             state.(her).(ptl).phi = - Eelyte_her*ones(nc_her, 1);
+            state.(her).(ctl).I   = 0;
             state.(inm).phi       = - Einmr_her*ones(nc_inm, 1);
             state.(oer).(ptl).E   = Einmr_oer - Einmr_her;
             state.(oer).(ptl).phi = (Einmr_oer - Einmr_her - Eelyte_oer)*ones(nc_oer, 1);
-
+            state.(oer).(ctl).I   = 0;
+            
             bd = 'Boundary';
 
             state = model.evalVarName(state, '.*compGasMasses');
@@ -503,7 +517,6 @@ classdef Electrolyser < BaseModel
                 bd  = 'Boundary';
 
                 varnames = {{her, ptl, 'H2rhoeps'}                   , ...
-                            {her, ptl, 'liqrhoeps'}                  , ...
                             {her, ptl, 'liqeps'}                     , ...
                             {her, ptl, 'H2Ogasrhoeps'}               , ...
                             {her, ptl, 'OHceps'}                     , ...
@@ -512,7 +525,6 @@ classdef Electrolyser < BaseModel
                             {her, ptl, 'Boundary', 'gasDensities', 2}, ...
                             {her, ptl, 'Boundary', 'gasDensities', 1}, ...
                             {oer, ptl, 'O2rhoeps'}                   , ...
-                            {oer, ptl, 'liqrhoeps'}                  , ...
                             {oer, ptl, 'liqeps'}                     , ...
                             {oer, ptl, 'H2Ogasrhoeps'}               , ...
                             {oer, ptl, 'OHceps'}                     , ...

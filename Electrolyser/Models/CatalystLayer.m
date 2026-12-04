@@ -12,6 +12,8 @@ classdef CatalystLayer < BaseModel
         referenceExchangeCurrentDensity % Exchange current density
         standardEquilibriumPotential
         referencePotential
+        referencePressure % reference pressure 
+        
         E0eff
         species % species struct with field
         % - OH.chargeNumber           : Charge number
@@ -19,12 +21,22 @@ classdef CatalystLayer < BaseModel
 
         numberOfElectronsTransferred % Number of electron transfer
         
-        chargeTransferCoefficient % coefficient in the exponent in Butler-Volmer equation [-]
-        ionomerFractionArea       % Fraction of specific area that is coversed with ionomer [-]
-        referenceVolumetricSurfaceArea    % Volumetric surface area [m^ -1]
+        chargeTransferCoefficient      % coefficient in the exponent in Butler-Volmer equation [-]
+        ionomerFractionArea            % Fraction of specific area that is coversed with ionomer [-]
+        referenceVolumetricSurfaceArea % Volumetric surface area [m^ -1]
 
+        genericRateFunctions % structure which described the rate functions
+        
         tortuosity % Tortuosity [-]
 
+        %% helpers
+        % these properties are instantiated when the model is set up
+        %
+        useGenericRateFunction
+
+        computeIonomerRate % Function handler
+        computeElyteRate   % Function handler
+        
         include_dissolution
         DissolutionModel
         
@@ -38,14 +50,16 @@ classdef CatalystLayer < BaseModel
             
             fdnames = { 'G'                              , ...
                         'referenceExchangeCurrentDensity', ...
-                        'standardEquilibriumPotential'    , ...
+                        'standardEquilibriumPotential'   , ...
                         'referencePotential'             , ...
+                        'referencePressure'              , ...
                         'species'                        , ...
                         'numberOfElectronsTransferred'   , ...
                         'chargeTransferCoefficient'      , ...
                         'ionomerFractionArea'            , ...
                         'referenceVolumetricSurfaceArea' , ...
                         'include_dissolution'            , ...
+                        'genericRateFunctions', ...
                         'tortuosity'};
             
             model = dispatchParams(model, inputparams, fdnames);
@@ -55,11 +69,47 @@ classdef CatalystLayer < BaseModel
             else
                 model.subModelNameList = {};
             end
+
+            if ~isempty(model.genericRateFunctions)
+                model.useGenericRateFunction = true;
+                model.computeIonomerRate = setupFunction(model.genericRateFunctions.computeIonomerRate);
+                model.computeElyteRate   = setupFunction(model.genericRateFunctions.computeElyteRate);
+            else
+                model.useGenericRateFunction = false;
+            end
             
             model.E0eff = model.standardEquilibriumPotential - model.referencePotential;
             model.constants = PhysicalConstants();
             
         end
+
+        function jsonstruct = exportParams(model)
+
+            jsonstruct = exportParams@BaseModel(model);
+
+            fdnames = {'referenceExchangeCurrentDensity', ...
+                       'standardEquilibriumPotential', ...
+                       'referencePotential', ...
+                       'referencePressure', ...
+                       'species', ...
+                       'numberOfElectronsTransferred', ...
+                       'chargeTransferCoefficient', ...
+                       'ionomerFractionArea', ...
+                       'referenceVolumetricSurfaceArea', ...
+                       'tortuosity', ...
+                       'include_dissolution'};
+
+            for ifd = 1 : numel(fdnames)
+                fdname = fdnames{ifd};
+                jsonstruct.(fdname) = model.(fdname);
+            end
+
+            if model.useGenericRateFunction
+                jsonstruct.genericRateFunctions = model.genericRateFunctions;
+            end
+
+        end
+
 
         function model = registerVarAndPropfuncNames(model)
 
@@ -112,9 +162,16 @@ classdef CatalystLayer < BaseModel
             varnames{end + 1} = 'inmrH2Osource';
             varnames{end + 1} = 'elyteOHsource';
             varnames{end + 1} = 'inmrOHsource';
+
+            % Charge conservation equation
+            varnames{end + 1} = 'chargeCons';
             
             model = model.registerVarNames(varnames);
 
+            if model.useGenericRateFunction
+                model = model.removeVarNames({'elyteReactionRateConstant', 'inmrReactionRateConstant'});
+            end
+            
             % Assemble equilibrium Potential for electrolyte
             fn = @() CatalystLayer.updateEelyte;
             inputnames = {'T', 'cOHelyte', 'pressureActiveGas', 'H2OaElyte'};
@@ -132,18 +189,20 @@ classdef CatalystLayer < BaseModel
             model = model.registerPropFunction({'etaInmr', fn, inputnames});
 
             % Assemble the reaction rates
-            fn = @() CatalystLayer.updateReactionRates;
-            inputnames = {'volumetricSurfaceArea'    , ...
-                          'elyteReactionRateConstant', ...
-                          'etaElyte'                 , ...
-                          'inmrReactionRateConstant' , ...
-                          'etaInmr'};
-            model = model.registerPropFunction({'elyteReactionRate', fn, inputnames});
-            model = model.registerPropFunction({'inmrReactionRate', fn, inputnames});            
-
-            fn = @() CatalystLayer.updateI;
-            inputnames = {'eSource'};
-            model = model.registerPropFunction({'I', fn, inputnames});
+            if ~model.useGenericRateFunction
+                fn = @() CatalystLayer.updateReactionRates;
+                inputnames = {'volumetricSurfaceArea'    , ...
+                              'elyteReactionRateConstant', ...
+                              'etaElyte'                 , ...
+                              'inmrReactionRateConstant' , ...
+                              'etaInmr'};
+                model = model.registerPropFunction({'elyteReactionRate', fn, inputnames});
+                model = model.registerPropFunction({'inmrReactionRate', fn, inputnames});            
+            end
+            
+            fn = @() CatalystLayer.updateChargeCons;
+            inputnames = {'I', 'eSource'};
+            model = model.registerPropFunction({'chargeCons', fn, inputnames});
 
             if model.include_dissolution
 
@@ -221,7 +280,13 @@ classdef CatalystLayer < BaseModel
             error('implemented in derived class')
             
         end
+
+        function state = genericUpdateReactionRates(model, state)
             
+            error('implemented in derived class');
+            
+        end
+        
         function state = updateReactionRates(model, state)
 
             Xinmr = model.ionomerFractionArea;
@@ -243,9 +308,9 @@ classdef CatalystLayer < BaseModel
             
         end
 
-        function state = updateI(model, state)
+        function state = updateChargeCons(model, state)
 
-            state.I = sum(state.eSource);
+            state.chargeCons = state.I - sum(state.eSource);
             
         end
         

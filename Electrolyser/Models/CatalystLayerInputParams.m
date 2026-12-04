@@ -2,22 +2,25 @@ classdef CatalystLayerInputParams < ComponentInputParams
     
     properties
 
-        referenceExchangeCurrentDensity    % Exchange current density
+        referenceExchangeCurrentDensity % Exchange current density
         standardEquilibriumPotential    % Standard equilibrium potential
-        referencePotential  % Reference potential
-
+        referencePotential              % Reference potential
+        referencePressure               % reference pressure
+        
         species % species struct with field
         % - OH.chargeNumber  : Charge number
         % - OH.referenceConcentration : OH reference concentration
 
         numberOfElectronsTransferred % Number of electron transfer
         
-        chargeTransferCoefficient                  % coefficient in the exponent in Butler-Volmer equation [-]
-        ionomerFractionArea                  % Fraction of specific area that is coversed with ionomer [-]
+        chargeTransferCoefficient      % coefficient in the exponent in Butler-Volmer equation [-]
+        ionomerFractionArea            % Fraction of specific area that is coversed with ionomer [-]
         referenceVolumetricSurfaceArea % Volumetric surface area [m^ -1]
 
         tortuosity % Tortuosity [-]
 
+        genericRateFunctions
+        
         include_dissolution % True if dissolution model is included (if not given, it is set to false)
 
         DissolutionModel
@@ -28,6 +31,8 @@ classdef CatalystLayerInputParams < ComponentInputParams
         
         function inputparams = CatalystLayerInputParams(jsonstruct)
 
+            jsonstruct = setDefaultStructField(jsonstruct, 'referencePressure', 1*atm);
+            
             inputparams = inputparams@ComponentInputParams(jsonstruct);
 
             if isempty(inputparams.include_dissolution)

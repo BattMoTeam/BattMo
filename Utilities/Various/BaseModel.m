@@ -799,9 +799,26 @@ classdef BaseModel < PhysicalModel
 
         end
 
+        function ind = getIndexEquationVarName(model, varname)
+
+            eqvarnames = model.equationVarNames();
+
+            for ivar = 1 : numel(eqvarnames)
+                isequal = model.compareVarName(varname, eqvarnames{ivar});
+                if isequal
+                    ind = ivar;
+                    return
+                end
+            end
+
+            error('equation not found');
+            
+        end        
+                
     end
 
     methods(Static)
+
 
         function [found, keep, varname] = extractVarName(rvarname, varname)
 

@@ -6,23 +6,31 @@
    "cellsize" : 2.5e-6,
    "widthFractions" : {
      "oxygenCatalystSide" : 0.2,
-     "hydrogenCatalystSide" : 0.1}},
+     "hydrogenCatalystSide" : 0.1},
+   "externalBoundaryWidthFractions" : {
+     "oxygenCatalystSide" : 0.1,
+     "hydrogenCatalystSide" : 0.1},
+   "internalBoundaryWidthFractions" : {
+     "oxygenCatalystSide" : 0.8,
+     "hydrogenCatalystSide" : 0.8}},
  "OxygenEvolutionElectrode" : {
    "PorousTransportLayer" : {
      "length" : 650e-6,
      "cellsize" : 5e-6,
-     "widthFraction" : 0.33},
+     "solidWidthFraction" : 0.33,
+     "internalBoundaryInactiveSolidWidthFraction" : 0.23,
+     "externalBoundaryInactiveSolidWidthFraction" : 0.1},
    "CatalystLayer" : {
      "length" : 10e-6,
-     "cellsize" : 0.1e-6,
-     "widthFraction" : 0.14}},
+     "cellsize" : 0.1e-6}},
  "HydrogenEvolutionElectrode" : {
    "PorousTransportLayer" : {
      "length" : 400e-6,
      "cellsize" : 5e-6,
-     "widthFraction" :  0.33},
+     "solidWidthFraction" : 0.33,
+     "internalBoundaryInactiveSolidWidthFraction" : 0.23,
+     "externalBoundaryInactiveSolidWidthFraction" : 0.1},
    "CatalystLayer" : {
      "length" : 10e-6,
-     "cellsize" : 0.1e-6,
-     "widthFraction" : 0.12}}
+     "cellsize" : 0.1e-6}}
 }

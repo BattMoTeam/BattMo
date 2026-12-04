@@ -17,7 +17,7 @@ classdef IonomerMembrane < ElectronicComponent
         totalChargedGroupConcentration % Total concentration of charged groups (one value per cell)
 
         molarVolume % molar volume (needed for function groupHydration which is only needed in setup of initial condition and not
-          % for assembly, and also for activity computation)
+                    % for assembly, and also for activity computation)
 
         tortuosity
         conductivity % membrane conductivity
@@ -47,6 +47,33 @@ classdef IonomerMembrane < ElectronicComponent
 
         end
 
+        function jsonstruct = exportParams(model)
+
+            jsonstruct = exportParams@BaseModel(model);
+
+            fdnames = {'H2O', ...
+                       'OH', ...
+                       'molarVolume', ...
+                       'conductivity'};
+
+            for ifd = 1 : numel(fdnames)
+                fdname = fdnames{ifd};
+                jsonstruct.(fdname) = model.(fdname);
+            end
+
+            % stored per grid cell, collapsed back for reporting
+            cellfdnames = {'volumeFraction', ...
+                           'tortuosity', ...
+                           'totalChargedGroupConcentration'};
+
+            for ifd = 1 : numel(cellfdnames)
+                fdname = cellfdnames{ifd};
+                jsonstruct.(fdname) = exportCellParam(model.(fdname));
+            end
+
+        end
+
+
 
         function model = registerVarAndPropfuncNames(model)
 
@@ -65,8 +92,6 @@ classdef IonomerMembrane < ElectronicComponent
 
             % H2O activity
             varnames{end + 1} = 'H2Oa';
-            % Chemical potential derivative
-            varnames{end + 1} = 'H2Odmudc';
 
             %% Flux variables
 
@@ -115,14 +140,9 @@ classdef IonomerMembrane < ElectronicComponent
             inputnames = {'T', 'H2Oa'};
             model = model.registerPropFunction({'conductivity', fn, inputnames});
 
-            % update chemical potential derivative
-            fn = @() IonomerMembrane.updatedmudc;
-            inputnames = {'T', 'H2Oc'};
-            model = model.registerPropFunction({'H2Odmudc', fn, inputnames});
-
             % update chemical flux
             fn = @() IonomerMembrane.updatejchem;
-            inputnames = {'conductivity', 'H2Odmudc', 'H2Oc'};
+            inputnames = {'conductivity', 'H2Oa', 'T'};
             model = model.registerPropFunction({'jchem', fn, inputnames});
 
             % update electronic flux
@@ -231,31 +251,22 @@ classdef IonomerMembrane < ElectronicComponent
         end
 
 
-        function state = updatedmudc(model, state)
-
-            T = state.T;
-            c = state.H2Oc;
-
-            R = model.constants.R;
-
-            state.H2Odmudc = R.*T./c;
-
-        end
-
-
         function state = updatejchem(model, state)
 
             xi  = model.OH.occupationNumber;
             z   = model.OH.chargeNumber;
             F   = model.constants.F;
+            R   = model.constants.R;
 
             kappaeff = state.conductivity;
-            dmudc    = state.H2Odmudc;
-            cH2O     = state.H2Oc;
+            aw       = state.H2Oa;
+            T        = state.T;
 
-            fluxcoef = dmudc.*kappaeff.*xi./(z.*F);
+            % The streaming term uses the water chemical potential mu = mu0 + R*T*log(aw), so that
+            % grad(mu) = R*T*grad(log(aw))
+            fluxcoef = R.*T.*kappaeff.*xi./(z.*F);
 
-            state.jchem = assembleFlux(model, cH2O, fluxcoef);
+            state.jchem = assembleFlux(model, log(aw), fluxcoef);
 
         end
 
@@ -296,7 +307,6 @@ classdef IonomerMembrane < ElectronicComponent
             t  = model.OH.transference;
             F  = model.constants.F;
 
-            %% todo : check expression, not same as in paper
             state.H2OmigFlux = xi.*t/(z.*F).*j;
 
         end

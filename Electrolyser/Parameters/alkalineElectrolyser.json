@@ -1,7 +1,6 @@
 {
   "referencePotential" : -0.8227,
   "IonomerMembrane": {
-    "liquidVolumeFraction" : 0.9,
     "H2O" : {"referenceConcentration" : 1000,
              "diffusionCoefficient" : 1.0751e-9,
              "partialMolarVolume": 18e-6},
@@ -15,7 +14,7 @@
   "HydrogenEvolutionElectrode": {
     "porousTransportLayerType" : "Hydrogen",
     "PorousTransportLayer" : {
-      "solidVolumefraction": 0.33,
+      "solidVolumeFraction": 0.33,
       "leverettCoefficients": [ -1.11178e-1,
                                 1.39e-3,
                                 1.422e-2,
@@ -28,7 +27,7 @@
         "OH": {
           "molecularWeight": 0.0170068,
           "partialMolarVolume": -3.98e-6,
-          "diffusionCoefficient": 3.5e-9,
+          "diffusionCoefficient": 2.8541e-9,
           "transference": 0.728,
           "chargeNumber": -1
         },
@@ -40,29 +39,27 @@
         "H2O": {
           "molecularWeight": 0.0180147,
           "partialMolarVolume": 18e-6,
-          "liquidVaporExchangeRate": 1000,
+          "liquidVaporExchangeRate": 1e3,
           "standardChemicalPotential": -237140
         },
         "H2" : {
           "molecularWeight" : 0.00202
         }
-      },
-      "molecularWeight" : 0.0561056
+      }
     },
     "catalystLayerType" : "Platinium",
     "CatalystLayer" : { "referenceExchangeCurrentDensity": 8.885,
                         "standardEquilibriumPotential" : -0.8227,
                         "species" : {"OH" : {"chargeNumber" : -1,
                                              "referenceConcentration" : 1000}},
-                        "numberOfElectronsTransferred" : 2,
+                        "numberOfElectronsTransferred" : 1,
                         "chargeTransferCoefficient" : 0.5,
                         "ionomerFractionArea" : 0.5,
                         "referenceVolumetricSurfaceArea" : 2e6,
                         "tortuosity" : 1.5
                       },
     "ExchangeReaction" : {
-      "OH" : {"chargeNumber" : -1,
-              "referenceConcentration" : 1000},
+      "OH" : {"chargeNumber" : -1},
       "exchangeReactionRate" : 100000,
       "ionomerSorptionCoefficient" : 5e6
     }
@@ -71,7 +68,7 @@
   "OxygenEvolutionElectrode": {
     "porousTransportLayerType" : "Oxygen",
     "PorousTransportLayer" : {
-      "solidVolumefraction": 0.33,
+      "solidVolumeFraction": 0.33,
       "leverettCoefficients": [ -1.11178e-1,
                                 1.39e-3,
                                 1.422e-2,
@@ -84,7 +81,7 @@
         "OH": {
           "molecularWeight": 0.0170068,
           "partialMolarVolume": -3.98e-6,
-          "diffusionCoefficient": 3.5e-9,
+          "diffusionCoefficient": 2.8541e-9,
           "transference": 0.728,
           "chargeNumber": -1
         },
@@ -96,30 +93,28 @@
         "H2O": {
           "molecularWeight": 0.0180147,
           "partialMolarVolume": 18e-6,
-          "liquidVaporExchangeRate": 1000,
+          "liquidVaporExchangeRate": 1e3,
           "standardChemicalPotential": -237140
         },
         "O2" : {
           "molecularWeight" : 0.031998
         }
-      },
-      "molecularWeight" : 0.0561056
+      }
     },
     "catalystLayerType" : "Iridium",
     "CatalystLayer" : { "referenceExchangeCurrentDensity": 0.256,
                         "standardEquilibriumPotential" : 0.401,
                         "species" : {"OH" : {"chargeNumber" : -1,
                                              "referenceConcentration" : 1000}},
-                        "numberOfElectronsTransferred" : 2,
+                        "numberOfElectronsTransferred" : 1,
                         "chargeTransferCoefficient" : 0.5,
                         "ionomerFractionArea" : 0.5,
                         "referenceVolumetricSurfaceArea" : 2e6,
                         "tortuosity" : 1.5
                       },
     "ExchangeReaction" : {
-      "OH" : {"chargeNumber" : -1,
-              "referenceConcentration" : 1000},
-      "exchangeReactionRate" : 100000,
+      "OH" : {"chargeNumber" : -1},
+      "exchangeReactionRate" : 1e5,
       "ionomerSorptionCoefficient" : 5e6
     }
   }
