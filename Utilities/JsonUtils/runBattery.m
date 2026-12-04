@@ -1,4 +1,4 @@
-function  output = runBatteryJson(jsonstruct, varargin)
+function  output = runBattery(jsonstruct, varargin)
 
     opt = struct('runSimulation'       , true , ...
                  'includeGridGenerator', false, ...
@@ -6,8 +6,6 @@ function  output = runBatteryJson(jsonstruct, varargin)
                  'validateJson'        , false, ...
                  'verbose'             , true);
     opt = merge_options(opt, varargin{:});
-
-    mrstModule add ad-core mrst-gui mpfa
 
     % We define some shorthand names for simplicity.
     ne      = 'NegativeElectrode';
@@ -180,7 +178,7 @@ end
 
 
 %{
-Copyright 2021-2024 SINTEF Industry, Sustainable Energy Technology
+Copyright 2021-2026 SINTEF Industry, Sustainable Energy Technology
 and SINTEF Digital, Mathematics & Cybernetics.
 
 This file is part of The Battery Modeling Toolbox BattMo
