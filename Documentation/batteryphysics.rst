@@ -6,14 +6,13 @@ Battery Physics
    :maxdepth: 2
    :hidden:
 
-   runThermalExample.nblink
-   runOnlyThermal.nblink
-   runBolaySEI.ipynb
-   runSiliconGraphiteBattery.ipynb
+   nblinks/runThermalExample.ipynb
+   nblinks/runOnlyThermal.ipynb
+   nblinks/runBolaySEI.ipynb
+   nblinks/runSiliconGraphiteBattery.ipynb
    plating
-   runSwellingExample.ipynb
+   nblinks/runSwellingExample.ipynb
    soliddiffusion
-   runImpedanceScript.nblink
    
 .. grid:: 2
 
@@ -52,9 +51,5 @@ Battery Physics
 
       :ref:`Solid Diffusion Models <soliddiffusion:Solid Diffusion Models>`
            
-   .. grid-item-card::
-      :padding: 2
-
-      :ref:`Battery Impedance Computation <runImpedanceScript>`
            
 

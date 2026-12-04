@@ -222,7 +222,7 @@ classdef ServerManager < handle
 
         end
 
-        function result = runBatteryJson(manager, jsonstruct, varargin)
+        function result = runBattery(manager, jsonstruct, varargin)
 
             opt = struct('useDirectJsonInput', false);
             opt = merge_options(opt, varargin{:});
@@ -494,7 +494,7 @@ end
 
 
 %{
-Copyright 2021-2024 SINTEF Industry, Sustainable Energy Technology
+Copyright 2021-2026 SINTEF Industry, Sustainable Energy Technology
 and SINTEF Digital, Mathematics & Cybernetics.
 
 This file is part of The Battery Modeling Toolbox BattMo
