@@ -8,7 +8,7 @@ sc = SaveScripts(states, simsetup);
 sc.dosave = true;
 sc.saveAll();
 
-doplot = true;
+doplot = false;
 
 if doplot
     cps = CsvPlotScripts();
