@@ -1,7 +1,7 @@
 %% Battery impedance computation
 %
 % We compute the impedance of a lithium-ion battery cell at different states of charge (SOC) using the Battmo
-% framework. The impedance is computed using the ImpedanceSolver class, which takes into account the electrochemical
+% framework. The impedance is computed using the BatteryImpedanceSolver class, which takes into account the electrochemical
 % properties of the battery cell as defined in a JSON file. The results are plotted in a Nyquist plot, showing the real
 % and imaginary parts of the impedance.
 %
@@ -48,7 +48,7 @@ for isoc = 1 : numel(socs)
     soc = socs(isoc);
 
     options.stateInitialization.soc = soc;
-    impsolv = ImpedanceSolver(inputparams, options);
+    impsolv = BatteryImpedanceSolver(inputparams, options);
 
     omegas = linspace(-3, 6, 500);
     omegas = 10.^omegas;
