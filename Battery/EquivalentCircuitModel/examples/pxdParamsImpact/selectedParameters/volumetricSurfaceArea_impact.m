@@ -25,6 +25,13 @@ c_pe = 17.038*mol/litre; % initial concentration at positive electrode
 
 initstate = initStateChen2020(model, c_ne, c_pe);
 
+options = [];
+options.stateInitialization.initializationSetup = 'given state';
+options.stateInitialization.computeSteadyState  = false;
+
+extrastructs = [];
+extrastructs.initstate = initstate;
+
 b = linspace(1e5, 7e5, 20);
 
 frequences = logspace(-2, 4, 30); 
@@ -35,7 +42,7 @@ for i = 1:length(b)
     inputparams.NegativeElectrode.Coating.ActiveMaterial.Interface.volumetricSurfaceArea = b(i);
     inputparams.PositiveElectrode.Coating.ActiveMaterial.Interface.volumetricSurfaceArea = b(i);
 
-    impsolv = ImpedanceSolver(inputparams, 'initstate', initstate, 'computeSteadyState', false);
+    impsolv = BatteryImpedanceSolver(inputparams, options, extrastructs);
     
     Z = impsolv.computeImpedance(frequences);
     Z_re = real(Z);
