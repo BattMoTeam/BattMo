@@ -22,6 +22,10 @@ disp(pyenv)
 try
     % Requires working py env, which may have not been set up
     disp(py.sys.path)
+catch ME
+    % Report why rather than failing silently. TestPython below turns this
+    % into a test failure.
+    fprintf('Python is not usable: %s\n', ME.message);
 end
 
 %% Setup BattMo
@@ -49,6 +53,7 @@ runTestsInParallel = false; % Always run serially for github runner
 
 % Define which test cases to run (these are run in order)
 testCases = {
+    'TestPython'     , ... % Run first so a broken python env is reported as such
     'TestJsonFiles'  , ... % Run this serial to avoid unecessary parallel python problems
     'TestChen2020'   , ...
     'TestRunExamples', ...
@@ -82,7 +87,7 @@ for itestcase = 1 : numel(testCases)
 
 end
 
-serialTest = strcmp(testCases, 'TestJsonFiles');
+serialTest = ismember(testCases, {'TestPython', 'TestJsonFiles'});
 suite0 = horzcat(suites{serialTest});
 suite1 = horzcat(suites{~serialTest});
 
