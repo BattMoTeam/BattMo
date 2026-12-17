@@ -14,10 +14,10 @@
     #+begin_src
       pip install sphinx
     #+end_src
-*** install sphinx rtd theme
-    https://pypi.org/project/sphinx-rtd-theme/
+*** furo theme
+    https://pypi.org/project/furo/
     #+begin_src
-      pip install sphinx-rtd-theme
+      pip install furo
     #+end_src
 *** bibtex extension
     https://sphinxcontrib-bibtex.readthedocs.io/en/latest/quickstart.html#installation
@@ -121,8 +121,8 @@
    https://www.sphinx-doc.org/en/master/contents.html
 ** reStucturedText (rst) format
    https://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html
-** rtd theme manual
-   https://sphinx-rtd-theme.readthedocs.io/en/stable/
+** furo theme manual
+   https://pradyunsg.me/furo/
 ** bibtex extension manual
    https://sphinxcontrib-bibtex.readthedocs.io/en/latest/index.html
 * Configuration file

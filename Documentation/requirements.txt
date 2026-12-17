@@ -6,7 +6,7 @@ Sphinx==9.1.0
 sphinx-copybutton==0.5.2
 sphinx_collapse==0.1.4
 sphinx_design==0.7.0
-sphinx_rtd_theme==3.1.0
+furo==2025.12.19
 sphinxcontrib-bibtex==2.7.0
 sphinxcontrib-globalsubs==1.1.0
 sphinxcontrib-youtube==1.5.0
