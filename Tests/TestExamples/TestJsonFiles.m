@@ -42,6 +42,7 @@ classdef TestJsonFiles < matlab.unittest.TestCase
         resolveModule = 'resolveFileInputJson';
         validateModule = 'validateJsonFiles';
         isPySetup;
+        pySetupError = '';
 
     end
 
@@ -61,9 +62,21 @@ classdef TestJsonFiles < matlab.unittest.TestCase
                 end
                 test.isPySetup = true;
 
-            catch
+            catch ME
                 test.isPySetup = false;
+                test.pySetupError = ME.message;
             end
+
+        end
+
+        function assumePython(test)
+
+        % These tests say nothing about the json files when python is
+        % unavailable, so filter them instead of reporting them as json
+        % failures. TestPython is what fails in that case.
+
+            test.assumeTrue(test.isPySetup, ...
+                            sprintf('Python is not set up: %s', test.pySetupError));
 
         end
 
@@ -73,13 +86,11 @@ classdef TestJsonFiles < matlab.unittest.TestCase
 
         function testJsonLint(test, jsonLintFile)
 
-            ok = false;
+            test.assumePython();
 
-            if test.isPySetup
-                dispif(mrstVerbose, 'Linting %s\n', jsonLintFile);
-                test.assumeFalse(contains(jsonLintFile, test.excludeJsonLintFile));
-                ok = py.(test.lintModule).check(jsonLintFile);
-            end
+            dispif(mrstVerbose, 'Linting %s\n', jsonLintFile);
+            test.assumeFalse(contains(jsonLintFile, test.excludeJsonLintFile));
+            ok = py.(test.lintModule).check(jsonLintFile);
 
             assert(ok, 'JSON linting failed for %s', jsonLintFile);
 
@@ -87,12 +98,10 @@ classdef TestJsonFiles < matlab.unittest.TestCase
 
         function testJsonSchema(test, jsonSchemaFile)
 
-            ok = false;
+            test.assumePython();
 
-            if test.isPySetup
-                dispif(mrstVerbose, 'Validating JSON schema %s\n', jsonSchemaFile);
-                ok = py.(test.validateModule).checkSchema(jsonSchemaFile);
-            end
+            dispif(mrstVerbose, 'Validating JSON schema %s\n', jsonSchemaFile);
+            ok = py.(test.validateModule).checkSchema(jsonSchemaFile);
 
             assert(ok, 'JSON schema validation failed for %s', jsonSchemaFile);
 
@@ -100,13 +109,11 @@ classdef TestJsonFiles < matlab.unittest.TestCase
 
         function testJsonDataSet(test, jsonDataSet)
 
-            ok = false;
+            test.assumePython();
 
-            if test.isPySetup
-                dispif(mrstVerbose, 'Validating %s\n', jsonDataSet);
-                test.assumeFalse(contains(jsonDataSet, test.excludeJsonDataSet));
-                ok = py.(test.validateModule).validate(battmoDir(), jsonDataSet);
-            end
+            dispif(mrstVerbose, 'Validating %s\n', jsonDataSet);
+            test.assumeFalse(contains(jsonDataSet, test.excludeJsonDataSet));
+            ok = py.(test.validateModule).validate(battmoDir(), jsonDataSet);
 
             assert(ok, 'JSON dataset validation failed for %s', jsonDataSet);
 
@@ -114,15 +121,14 @@ classdef TestJsonFiles < matlab.unittest.TestCase
 
         function testJsonDataFile(test, jsonDataFile)
 
-            ok = false;
+            test.assumePython();
+
             jsonfile = fullfile(battmoDir(), 'Examples', 'JsonDataFiles', jsonDataFile{1});
             schemafile = [jsonDataFile{2}, '.schema.json'];
 
-            if test.isPySetup
-                dispif(mrstVerbose, 'Validating %s against %s\n', jsonfile, schemafile);
-                test.assumeFalse(contains(jsonfile, test.excludeJsonDataFile));
-                ok = py.(test.validateModule).validate(battmoDir(), jsonfile, schemafile);
-            end
+            dispif(mrstVerbose, 'Validating %s against %s\n', jsonfile, schemafile);
+            test.assumeFalse(contains(jsonfile, test.excludeJsonDataFile));
+            ok = py.(test.validateModule).validate(battmoDir(), jsonfile, schemafile);
 
             assert(ok, 'JSON validation failed for %s against %s', jsonfile, schemafile);
 

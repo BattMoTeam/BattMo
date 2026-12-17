@@ -2,41 +2,60 @@ function ok = setupPythonExecutable(exec)
 
 % Low level tool for setting the Python executable
 
-    if pyenv().Version == ""
-
-        if nargin == 0 || isempty(exec)
-
-            % FIXME Base selection on MATLAB version and operating system.
-            % https://se.mathworks.com/support/requirements/python-compatibility.html
-
-            if isunix || ismac
-                executables = {'/usr/bin/python3.11', ...
-                               '/usr/bin/python3.10', ...
-                               '/usr/bin/python3.9', ...
-                               '/usr/bin/python3.8', ...
-                               '/usr/bin/python3.7'};
-            else % windows
-                executables = {'C:\Python311', ...
-                               'C:\Python310', ...
-                               'C:\Python39', ...
-                               'C:\Python38', ...
-                               'C:\Python37'};
-            end
-
-            for k = 1:numel(executables)
-                ok = setExec(executables{k});
-                if ok
-                    return;
-                end
-            end
-        else
-            ok = setExec(exec);
-        end
-
+    if nargin < 1
+        exec = '';
     end
 
-    assert(pyenv().Version ~= "", 'No valid Python executable set.');
-    dispif(mrstVerbose, 'Python executable is %s\n', pyenv().Executable);
+    % Candidates are tried in order and the first one MATLAB can actually load
+    % wins. Setting pyenv only records a choice, it does not load the
+    % interpreter, so each candidate is probed before we accept it. This is
+    % what rules out a system python3 that is too new for this MATLAB release.
+    % https://se.mathworks.com/support/requirements/python-compatibility.html
+
+    candidates = {};
+
+    if ~isempty(exec)
+        candidates{end + 1} = exec;
+    end
+
+    envexec = getenv('BATTMO_PYTHON_EXECUTABLE');
+    if ~isempty(envexec)
+        candidates{end + 1} = envexec;
+    end
+
+    % Keep an already configured interpreter if it works, so that a loaded
+    % Python session is not thrown away
+    if pyenv().Version ~= ""
+        candidates{end + 1} = char(pyenv().Executable);
+    end
+
+    if isunix || ismac
+        [st, out] = system('which python3');
+        if st == 0
+            candidates{end + 1} = strtrim(out);
+        end
+        candidates = [candidates, {'/usr/bin/python3.13', ...
+                                   '/usr/bin/python3.12', ...
+                                   '/usr/bin/python3.11', ...
+                                   '/usr/bin/python3.10', ...
+                                   '/usr/bin/python3.9'}];
+    else % windows
+        candidates = [candidates, {'C:\Python313', ...
+                                   'C:\Python312', ...
+                                   'C:\Python311', ...
+                                   'C:\Python310', ...
+                                   'C:\Python39'}];
+    end
+
+    for k = 1 : numel(candidates)
+        ok = setExec(candidates{k});
+        if ok
+            dispif(mrstVerbose, 'Python executable is %s\n', pyenv().Executable);
+            return;
+        end
+    end
+
+    error('No valid Python executable set. Tried: %s', strjoin(candidates, ', '));
 
 end
 
@@ -46,11 +65,31 @@ function ok = setExec(exec)
 
     % Put in try/catch to allow for errors
     try
-        pyenv('Version', exec);
+        if pyenv().Version == "" || ~strcmp(char(pyenv().Executable), exec)
+            pyenv('Version', exec);
+        end
+        ok = loadsOk();
+    catch
+        ok = false;
+    end
+
+    if ok
         dispif(mrstVerbose, 'Setting Python executable to %s\n', pyenv().Executable);
+    else
+        dispif(mrstVerbose, 'Unable to use Python executable %s\n', exec);
+    end
+
+end
+
+function ok = loadsOk()
+
+% Force MATLAB to load the interpreter, which is where an unsupported version
+% is rejected
+
+    try
+        py.importlib.import_module('sys');
         ok = true;
     catch
-        dispif(mrstVerbose, 'Unable to set Python executable to %s\n', exec);
         ok = false;
     end
 

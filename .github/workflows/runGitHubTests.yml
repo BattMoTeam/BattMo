@@ -27,9 +27,23 @@ jobs:
         with:
           lfs: true
 
-      # Python dependencies
+      # Pin a Python version supported by the MATLAB release used below. The
+      # runner image ships a newer python3 than MATLAB can load, so we must not
+      # rely on the system interpreter.
+      # https://se.mathworks.com/support/requirements/python-compatibility.html
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Python dependencies, installed into the interpreter selected above
       - name: Install Python dependencies
-        run: pip3 install -U referencing jsonschema
+        run: python -m pip install -U referencing jsonschema
+
+      # Tell BattMo which interpreter to hand to pyenv, so it does not fall
+      # back on the system python3
+      - name: Export Python executable for BattMo
+        run: echo "BATTMO_PYTHON_EXECUTABLE=$(which python)" >> $GITHUB_ENV
 
       # Update submodules
       - name: Update submodules
