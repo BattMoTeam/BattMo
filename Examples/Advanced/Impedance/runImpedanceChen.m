@@ -45,7 +45,7 @@ options.stateInitialization.computeSteadyState  = false;
 extrastructs = [];
 extrastructs.initstate = initstate;
 
-impsolv = ImpedanceSolver(inputparams, options, extrastructs);
+impsolv = BatteryImpedanceSolver(inputparams, options, extrastructs);
 omegas = logspace(-4, 2, 30);
 Z = impsolv.computeImpedance(omegas);
 
