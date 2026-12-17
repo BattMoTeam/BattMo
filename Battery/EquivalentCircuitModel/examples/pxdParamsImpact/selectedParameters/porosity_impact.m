@@ -24,6 +24,14 @@ c_ne = 29.866*mol/litre; % initial concentration at negative electrode
 c_pe = 17.038*mol/litre; % initial concentration at positive electrode
 
 initstate = initStateChen2020(model, c_ne, c_pe);
+
+options = [];
+options.stateInitialization.initializationSetup = 'given state';
+options.stateInitialization.computeSteadyState  = false;
+
+extrastructs = [];
+extrastructs.initstate = initstate;
+
 b = linspace(0.1, 0.9, 20);
 
 frequences = logspace(-2, 4, 30); 
@@ -33,7 +41,7 @@ for i = 1:length(b)
     
     inputparams.Separator.porosity = b(i);
 
-    impsolv = ImpedanceSolver(inputparams, 'initstate', initstate, 'computeSteadyState', false);
+    impsolv = BatteryImpedanceSolver(inputparams, options, extrastructs);
     
     Z = impsolv.computeImpedance(frequences);
     Z_re = real(Z);
