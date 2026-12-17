@@ -33,7 +33,7 @@ function jsonstruct_ecm = calibrateEcmFromP2D(jsonstruct_p2d, soc_values)
         options.stateInitialization.initializationSetup = 'soc';
         options.stateInitialization.soc                 = current_soc;
         
-        impsolv = ImpedanceSolver(inputparams, options);
+        impsolv = BatteryImpedanceSolver(inputparams, options);
         ocv_list(i) = impsolv.getOCP();
         
         fprintf('Linearization...\n');
