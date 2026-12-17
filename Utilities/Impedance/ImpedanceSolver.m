@@ -85,6 +85,12 @@ classdef ImpedanceSolver < handle
         %% virtual function
         end
         
+        function ocp = getOCP(impsolv)
+
+            ocp = impsolv.model.getProp(impsolv.state, impsolv.Uvarname);
+            
+        end
+        
         function Z = computeImpedance(impsolv, omegas)
             
             DM    = impsolv.DM;

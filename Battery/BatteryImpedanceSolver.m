@@ -11,9 +11,8 @@ classdef BatteryImpedanceSolver < ImpedanceSolver
                 end
             end
 
-            impsolv = impsolv@ImpedanceSolver(inputparams, options, extrastructs);
-
-            options = impsolv.options;
+            % The defaults must be set before the superclass constructor runs, because the latter calls
+            % setupSteadyState, which reads them.
 
             % other choice for state initializaztion is 'given state'
             options = setDefaultStructField(options, {'stateInitialization', 'initializationSetup'}, 'soc');  
@@ -24,6 +23,8 @@ classdef BatteryImpedanceSolver < ImpedanceSolver
             if strcmp(getStructField(options, {'stateInitialization', 'initializationSetup'}), 'soc')
                 options = setDefaultStructField(options, {'stateInitialization', 'computeSteadyState'}, false);
             end
+
+            impsolv = impsolv@ImpedanceSolver(inputparams, options, extrastructs);
 
         end
 
