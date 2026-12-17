@@ -11,14 +11,17 @@ classdef ElectrolyserImpedanceSolver < ImpedanceSolver
                 end
             end
 
-            impsolv = impsolv@ImpedanceSolver(inputparams, options, extrastructs);
-            
+            % The defaults must be set before the superclass constructor runs, because the latter calls
+            % setupIvalue and setupSteadyState, which read them.
+
             % other choice for state initializaztion is 'given state'
             options = setDefaultStructField(options, {'stateInitialization', 'initializationSetup'}, 'given current');
 
             if strcmp(getStructField(options, {'stateInitialization', 'initializationSetup'}), 'given current')
                 options = setDefaultStructField(options, {'stateInitialization', 'computeSteadyState'}, true);
             end
+
+            impsolv = impsolv@ImpedanceSolver(inputparams, options, extrastructs);
             
         end
 
