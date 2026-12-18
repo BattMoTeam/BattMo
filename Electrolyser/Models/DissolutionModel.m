@@ -48,6 +48,26 @@ classdef DissolutionModel < BaseModel
             
         end
 
+        function jsonstruct = exportParams(model)
+
+            jsonstruct = exportParams@BaseModel(model);
+
+            fdnames = {'standardEquilibriumPotential', ...
+                       'referenceConcentration', ...
+                       'referenceExchangeCurrentDensity', ...
+                       'molecularWeight', ...
+                       'density', ...
+                       'referenceVolumeFraction', ...
+                       'referenceVolumetricSurfaceArea'};
+
+            for ifd = 1 : numel(fdnames)
+                fdname = fdnames{ifd};
+                jsonstruct.(fdname) = model.(fdname);
+            end
+
+        end
+
+
         function model = registerVarAndPropfuncNames(model)
 
         %% Declaration of the Dynamical Variables and Function of the model
@@ -210,7 +230,7 @@ end
 
 
 %{
-Copyright 2021-2024 SINTEF Industry, Sustainable Energy Technology
+Copyright 2021-2026 SINTEF Industry, Sustainable Energy Technology
 and SINTEF Digital, Mathematics & Cybernetics.
 
 This file is part of The Battery Modeling Toolbox BattMo

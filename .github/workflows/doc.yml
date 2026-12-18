@@ -1,31 +1,47 @@
-name: Deploy Sphinx documentation to Pages
+name: Build and deploy Sphinx documentation to Pages
 
 on:
+  workflow_dispatch:
+
+  # Build and deploy documentation after changes are merged to main
   push:
-    branches: [main] # branch to trigger deployment
+    branches: [main]
+
+  # Build documentation for PRs that touch the Documentation submodule
+  pull_request:
+    paths:
+      - 'Documentation'
 
 jobs:
   pages:
     runs-on: ubuntu-latest
+
     steps:
-    - name: Install Pandoc
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y pandoc
-    - name: checkout
-      uses: actions/checkout@v4
-    - name: Update submodules
-      run: git submodule update --init      
-    - id: deployment
-      uses: sphinx-notes/pages@v3
-      with:
-        publish: false
-        checkout: false
-        documentation_path: ./Documentation
-        requirements_path: ./Documentation/requirements.txt
-    - uses: peaceiris/actions-gh-pages@v3
-      with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ${{ steps.deployment.outputs.artifact }}    
+      - name: Install Pandoc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc
 
+      # The documentation and the notebooks it links to are submodules
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: true
 
+      - id: deployment
+        name: Build documentation
+        uses: sphinx-notes/pages@v3
+        with:
+          publish: false
+          checkout: false
+          documentation_path: ./Documentation
+          requirements_path: ./Documentation/requirements.txt
+
+      - name: Deploy documentation
+        if: >-
+          github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ${{ steps.deployment.outputs.artifact }}

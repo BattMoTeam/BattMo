@@ -1,6 +1,13 @@
 name: Releases
 
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build and release'
+        required: true
+        type: string
+
   push:
     tags:
       - '*'
@@ -11,17 +18,20 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
           submodules: recursive
       - name: Create zip with submodules with no notebooks
         run: |
           chmod -R +r .
           zip -r battmo.zip . -x "./.git/*" "./Documentation/*" "./Tests/*" "./Notebooks/*" "./.gitattributes" "./.github/*" ".gitmodules"
-      - name: Create zip with submodules with no notebooks
+      - name: Create zip with submodules with notebooks
         run: |
           chmod -R +r .
-          zip -r battmo_with_notebooks.zip . -x "./.git/*" "./Documentation/*" "./Tests/*" "./.gitattributes" "./.github/*" ".gitmodules"          
+          zip -r battmo_with_notebooks.zip . -x "./.git/*" "./Documentation/*" "./Tests/*" "./.gitattributes" "./.github/*" ".gitmodules"
       - uses: ncipollo/release-action@v1
         with:
+          tag: ${{ inputs.tag || github.ref_name }}
           artifacts: "battmo.zip,battmo_with_notebooks.zip"
+          allowUpdates: true

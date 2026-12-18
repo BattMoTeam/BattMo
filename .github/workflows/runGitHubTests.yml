@@ -3,11 +3,17 @@ name: Running runGitHubTests
 
 # Controls when the action will run.
 on:
-  # Triggers the workflow on push or pull request events
+  workflow_dispatch:
+
+  # Run after pushes to main
   push:
-    branches: [ main, dev ]
+    branches: [main]
+
+  # Run for PRs unless all changes are under Documentation/**
   pull_request:
-    
+    paths-ignore:
+      - 'Documentation/**'
+
 jobs:
   # This workflow contains a single job called "build"
   build:
@@ -17,26 +23,38 @@ jobs:
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
+      # Pin a Python version supported by the MATLAB release used below. The
+      # runner image ships a newer python3 than MATLAB can load, so we must not
+      # rely on the system interpreter.
+      # https://se.mathworks.com/support/requirements/python-compatibility.html
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
-          lfs: true
+          python-version: '3.12'
 
-      # Python dependencies
+      # Python dependencies, installed into the interpreter selected above
       - name: Install Python dependencies
-        run: pip3 install -U referencing jsonschema
+        run: python -m pip install -U referencing jsonschema
 
-      # Use the submodules' remote-tracking branches
+      # Tell BattMo which interpreter to hand to pyenv, so it does not fall
+      # back on the system python3
+      - name: Export Python executable for BattMo
+        run: echo "BATTMO_PYTHON_EXECUTABLE=$(which python)" >> $GITHUB_ENV
+
+      # Update submodules
       - name: Update submodules
         run: git submodule update --init
 
       # Set up MATLAB on the GitHub Actions runner
       - name: Setup MATLAB
-        uses: matlab-actions/setup-matlab@v2
+        uses: matlab-actions/setup-matlab@v3
         with:
-          release: R2023b
+          release: R2025a
 
       # Execute the tests
       - name: Running some tests
-        uses: matlab-actions/run-command@v2
+        uses: matlab-actions/run-command@v3
         with:
           command: run('Tests/runGitHubTests.m')

@@ -7,7 +7,7 @@ jsonstruct_material = parseBattmoJson('Electrolyser/Parameters/alkalineElectroly
 jsonstruct_geometry = parseBattmoJson('Electrolyser/Parameters/electrolysergeometry1d.json');
 
 jsonstruct = mergeStructs({jsonstruct_material, ...
-                               jsonstruct_geometry});
+                           jsonstruct_geometry});
 
 simsetup = setupElectrolyserSimulation(jsonstruct);
 
@@ -136,7 +136,7 @@ hTitle = get(hColorbar, 'Title');
 set(hTitle, 'string', 'J (A/cm^2)');
 
 %{
-Copyright 2021-2024 SINTEF Industry, Sustainable Energy Technology
+Copyright 2021-2026 SINTEF Industry, Sustainable Energy Technology
 and SINTEF Digital, Mathematics & Cybernetics.
 
 This file is part of The Battery Modeling Toolbox BattMo
