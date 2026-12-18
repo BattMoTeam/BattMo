@@ -1,3 +1,3 @@
 {
-  "path" : "../../Examples/Basic/notebooks/runTimeControlExample.ipynb"
+  "path": "../../Notebooks/Examples/Basic/runTimeControlExample.ipynb"
 }

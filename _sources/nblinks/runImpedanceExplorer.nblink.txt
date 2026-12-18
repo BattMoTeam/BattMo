@@ -1,3 +1,3 @@
 {
-  "path" : "../../Battery/EquivalentCircuitModel/examples/pxdParamsImpact/notebooks/runImpedanceExplorer.ipynb"
+  "path": "../../Notebooks/Battery/EquivalentCircuitModel/examples/pxdParamsImpact/runImpedanceExplorer.ipynb"
 }
