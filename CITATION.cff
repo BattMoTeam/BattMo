@@ -1,0 +1,78 @@
+cff-version: "1.2.0"
+authors:
+- family-names: Raynaud
+  given-names: Xavier
+  orcid: "https://orcid.org/0000-0002-4100-3035"
+- family-names: Nilsen
+  given-names: Halvor Møll
+  orcid: "https://orcid.org/0000-0002-2153-0962"
+- family-names: Johansson
+  given-names: August
+  orcid: "https://orcid.org/0000-0001-6950-6016"
+- family-names: Flores
+  given-names: Eibar
+  orcid: "https://orcid.org/0000-0003-2954-1233"
+- family-names: Hendrix
+  given-names: Lorena
+  orcid: "https://orcid.org/0009-0006-9621-6122"
+- family-names: Watson
+  given-names: Francesca
+  orcid: "https://orcid.org/0000-0002-4391-4166"
+- family-names: Krishnamurthi
+  given-names: Sridevi
+  orcid: "https://orcid.org/0009-0006-0805-6713"
+- family-names: Møyner
+  given-names: Olav
+  orcid: "https://orcid.org/0000-0001-9993-3879"
+- family-names: Clark
+  given-names: Simon
+  orcid: "https://orcid.org/0000-0002-8758-6109"
+contact:
+- family-names: Raynaud
+  given-names: Xavier
+  orcid: "https://orcid.org/0000-0002-4100-3035"
+doi: 10.5281/zenodo.23186055
+message: If you use this software, please cite our article in the
+  Journal of Open Source Software.
+preferred-citation:
+  authors:
+  - family-names: Raynaud
+    given-names: Xavier
+    orcid: "https://orcid.org/0000-0002-4100-3035"
+  - family-names: Nilsen
+    given-names: Halvor Møll
+    orcid: "https://orcid.org/0000-0002-2153-0962"
+  - family-names: Johansson
+    given-names: August
+    orcid: "https://orcid.org/0000-0001-6950-6016"
+  - family-names: Flores
+    given-names: Eibar
+    orcid: "https://orcid.org/0000-0003-2954-1233"
+  - family-names: Hendrix
+    given-names: Lorena
+    orcid: "https://orcid.org/0009-0006-9621-6122"
+  - family-names: Watson
+    given-names: Francesca
+    orcid: "https://orcid.org/0000-0002-4391-4166"
+  - family-names: Krishnamurthi
+    given-names: Sridevi
+    orcid: "https://orcid.org/0009-0006-0805-6713"
+  - family-names: Møyner
+    given-names: Olav
+    orcid: "https://orcid.org/0000-0001-9993-3879"
+  - family-names: Clark
+    given-names: Simon
+    orcid: "https://orcid.org/0000-0002-8758-6109"
+  date-published: 2026-10-23
+  doi: 10.21105/joss.11114
+  issn: 2475-9066
+  issue: 126
+  journal: Journal of Open Source Software
+  publisher:
+    name: Open Journals
+  start: 11114
+  title: BattMo - Battery Modelling Toolbox
+  type: article
+  url: "https://joss.theoj.org/papers/10.21105/joss.11114"
+  volume: 11
+title: BattMo - Battery Modelling Toolbox

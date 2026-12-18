@@ -9,7 +9,10 @@
 
 .. |doc| image:: https://github.com/BattMoTeam/BattMo/actions/workflows/doc.yml/badge.svg
 
-|zenodo| |runGitHubTests| |doc|
+.. |joss| image:: https://joss.theoj.org/papers/10.21105/joss.11114/status.svg
+   :target: https://doi.org/10.21105/joss.11114
+
+|joss| |zenodo| |runGitHubTests| |doc|
 
 The Battery Modelling Toolbox (**BattMo**) is a resource for continuum modelling of electrochemical devices in MATLAB. The initial development features a pseudo X-dimensional (PXD) framework for the Doyle-Fuller-Newman model of lithium-ion battery cells. However, the development plan for BattMo includes extensions to other battery chemistries (e.g. metal-air) and eventually hydrogen systems (i.e. electrolyzers and fuel cells).
 
@@ -82,6 +85,15 @@ Contributing
 ------------
 
 If you are interested in how to contribute to BattMo, please read `here <https://github.com/BattMoTeam/BattMo/blob/main/contributing.rst>`_.
+
+Citing BattMo
+-------------
+
+If you use BattMo in your work, please cite the paper published in the Journal of Open Source Software:
+
+  Raynaud, X., Nilsen, H. M., Johansson, A., Flores, E., Hendrix, L., Watson, F., Krishnamurthi, S., Møyner, O. and Clark, S. (2026). BattMo - Battery Modelling Toolbox. *Journal of Open Source Software*, 11(126), 11114. https://doi.org/10.21105/joss.11114
+
+A BibTeX entry, the published PDF and the paper sources are available on the `publications page <https://battmoteam.github.io/BattMo/publications.html>`_ of the documentation. The repository also provides a ``CITATION.cff`` file (*Cite this repository* on GitHub).
 
 Acknowledgements
 -----------------
