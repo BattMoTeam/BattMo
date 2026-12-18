@@ -15,15 +15,56 @@ Setup the physical properties for the electrolyser using json input file :battmo
 
 .. code-block:: matlab
 
-  jsonstruct= parseBattmoJson('Electrolyser/Parameters/alkalineElectrolyser.json');
-  inputparams = ElectrolyserInputParams(jsonstruct);
+  jsonstruct_material = parseBattmoJson('Electrolyser/Parameters/alkalineElectrolyser.json');
+  jsonstruct_geometry = parseBattmoJson('Electrolyser/Parameters/electrolysergeometry1d.json');
+  
+  jsonstruct = mergeStructs({jsonstruct_material, ...
+                             jsonstruct_geometry});
+  
+  simsetup = setupElectrolyserSimulation(jsonstruct);
 
-Setup the grids. We consider a 1D model and the specifications can be read from a json input file, here :battmofile:`electrolysergeometry1d.json<Electrolyser/Parameters/electrolysergeometry1d.json>`, using :battmo:`setupElectrolyserGridFromJson`.
+We use the function :battmo:`rampupControl` to increase the current linearly in time
 
 .. code-block:: matlab
 
-  jsonstruct= parseBattmoJson('Electrolyser/Parameters/electrolysergeometry1d.json');
-  inputparams = setupElectrolyserGridFromJson(inputparams, jsonstruct);
+  total = 10*hour;
+  
+  n   = 100;
+  dt  = total/n;
+  dts = rampupTimesteps(total, dt, 5);
+  
+  controlI = -3*ampere/(centi*meter)^2; % if negative, O2 and H2 are produced
+  tup      = total;
+  srcfunc  = @(time) rampupControl(time, tup, controlI, 'rampupcase', 'linear');
+  control  = struct('src', srcfunc);
+  
+  step = struct('val', dts, 'control', ones(numel(dts), 1));
+  schedule = struct('control', control, 'step', step);
+  
+  simsetup.schedule = schedule;
+  
+  simsetup.model.verbose = true;
+
+
+Run the simulation
+==================
+
+.. code-block:: matlab
+
+  states = simsetup.run();
+
+
+Visualize the results
+=====================
+The results contain only the primary variables of the system (the unknwons that descrive the state of the system). We use the method :code:`addVariables` to add all the intermediate quantities that are computed to solve the equations but not stored automatically in the result.
+
+.. code-block:: matlab
+
+  model = simsetup.model;
+  
+  for istate = 1 : numel(states)
+      states{istate} = model.addVariables(states{istate});
+  end
 
 We define shortcuts for the different submodels.
 
@@ -35,80 +76,6 @@ We define shortcuts for the different submodels.
   ptl = 'PorousTransportLayer';
   exr = 'ExchangeReaction';
   ctl = 'CatalystLayer';
-
-
-Setup model
-===========
-
-.. code-block:: matlab
-
-  model = Electrolyser(inputparams);
-
-
-Setup the initial condition
-===========================
-We use the default initial setup implemented in the model
-
-.. code-block:: matlab
-
-  [model, initstate] = model.setupBcAndInitialState();
-
-
-Setup the schedule with the time discretization
-===============================================
-We run the simulation over 10 hours, increasing the input current linearly in time.
-
-.. code-block:: matlab
-
-  total = 10*hour;
-  
-  n   = 100;
-  dt  = total/n;
-  dts = rampupTimesteps(total, dt, 5);
-
-We use the function :battmo:`rampupControl` to increase the current linearly in time
-
-.. code-block:: matlab
-
-  controlI = -3*ampere/(centi*meter)^2; % if negative, O2 and H2 are produced
-  tup      = total;
-  srcfunc  = @(time) rampupControl(time, tup, controlI, 'rampupcase', 'linear');
-  control  = struct('src', srcfunc);
-  
-  step = struct('val', dts, 'control', ones(numel(dts), 1));
-  schedule = struct('control', control, 'step', step);
-
-
-Setup the non-linear solver
-===========================
-We do only minor modifications here from the standard solver
-
-.. code-block:: matlab
-
-  nls = NonLinearSolver();
-  nls.verbose = false;
-  nls.errorOnFailure = false;
-  
-  model.verbose = false;
-
-
-Run the simulation
-==================
-
-.. code-block:: matlab
-
-  [~, states, report] = simulateScheduleAD(initstate, model, schedule, 'NonLinearSolver', nls, 'OutputMiniSteps', true);
-
-
-Visualize the results
-=====================
-The results contain only the primary variables of the system (the unknowns that descrive the state of the system). We use the method :code:`addVariables` to add all the intermediate quantities that are computed to solve the equations but not stored automatically in the result.
-
-.. code-block:: matlab
-
-  for istate = 1 : numel(states)
-      states{istate} = model.addVariables(states{istate});
-  end
 
 We extract the time, voltage and current values for each time step
 

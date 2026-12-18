@@ -8,7 +8,7 @@ Source code for runProtonicMembrane
 .. code:: matlab
 
 
-  %% Proton Membrane model
+  %% Protonic Membrane model
   
   %% Load and parse input from given json files
   % The source of the json files can be seen in :battmofile:`protonicMembrane.json<ProtonicMembrane/jsonfiles/protonicMembrane.json>` and
@@ -32,7 +32,7 @@ Source code for runProtonicMembrane
   [inputparams, gen] = setupProtonicMembraneGrid(inputparams, jsonstruct);
   
   %% Model setup
-  % We instantiate the model for the proton membrane cell
+  % We instantiate the model for the protonic membrane cell
   model = ProtonicMembrane(inputparams);
   
   %%
@@ -143,7 +143,7 @@ Source code for runProtonicMembrane
   end
   
   %%
-  % We plot the profile of the electromotive potential for the minimum and maximum current values.
+  % We plot the profile of the electromotive potential for the mininum and maximum current values.
   %
   
   figure
@@ -185,9 +185,23 @@ Source code for runProtonicMembrane
   ylabel('Faradic efficiency / -')
   title('Faradic efficiency');
   
+  %{
+  Copyright 2021-2026 SINTEF Industry, Sustainable Energy Technology
+  and SINTEF Digital, Mathematics & Cybernetics.
   
+  This file is part of The Battery Modeling Toolbox BattMo
   
+  BattMo is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
   
+  BattMo is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
   
-  
+  You should have received a copy of the GNU General Public License
+  along with BattMo.  If not, see <http://www.gnu.org/licenses/>.
+  %}
 

@@ -371,45 +371,22 @@
 <span class="c">%% Setup input</span>
 <span class="c">% Setup the physical properties for the electrolyser using json input file :battmofile:`alkalineElectrolyser.json&lt;Electrolyser/Parameters/alkalineElectrolyser.json&gt;`</span>
 
-<span class="n">jsonstruct</span><span class="p">=</span><span class="w"> </span><span class="n">parseBattmoJson</span><span class="p">(</span><span class="s">'Electrolyser/Parameters/alkalineElectrolyser.json'</span><span class="p">);</span>
-<span class="n">inputparams</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">ElectrolyserInputParams</span><span class="p">(</span><span class="n">jsonstruct</span><span class="p">);</span>
+<span class="n">jsonstruct_material</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">parseBattmoJson</span><span class="p">(</span><span class="s">'Electrolyser/Parameters/alkalineElectrolyser.json'</span><span class="p">);</span>
+<span class="n">jsonstruct_geometry</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">parseBattmoJson</span><span class="p">(</span><span class="s">'Electrolyser/Parameters/electrolysergeometry1d.json'</span><span class="p">);</span>
+
+<span class="n">jsonstruct</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">mergeStructs</span><span class="p">({</span><span class="n">jsonstruct_material</span><span class="p">,</span><span class="w"> </span><span class="k">...</span>
+<span class="w">                           </span><span class="n">jsonstruct_geometry</span><span class="p">});</span>
+
+<span class="n">simsetup</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">setupElectrolyserSimulation</span><span class="p">(</span><span class="n">jsonstruct</span><span class="p">);</span>
 
 <span class="c">%%</span>
-<span class="c">% Setup the grids. We consider a 1D model and the specifications can be read from a json input file, here :battmofile:`electrolysergeometry1d.json&lt;Electrolyser/Parameters/electrolysergeometry1d.json&gt;`, using</span>
-<span class="c">% :battmo:`setupElectrolyserGridFromJson`.</span>
-
-<span class="n">jsonstruct</span><span class="p">=</span><span class="w"> </span><span class="n">parseBattmoJson</span><span class="p">(</span><span class="s">'Electrolyser/Parameters/electrolysergeometry1d.json'</span><span class="p">);</span>
-<span class="n">inputparams</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">setupElectrolyserGridFromJson</span><span class="p">(</span><span class="n">inputparams</span><span class="p">,</span><span class="w"> </span><span class="n">jsonstruct</span><span class="p">);</span>
-
-<span class="c">%%</span>
-<span class="c">% We define shortcuts for the different submodels.</span>
-<span class="n">inm</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">'IonomerMembrane'</span><span class="p">;</span>
-<span class="n">her</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">'HydrogenEvolutionElectrode'</span><span class="p">;</span>
-<span class="n">oer</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">'OxygenEvolutionElectrode'</span><span class="p">;</span>
-<span class="n">ptl</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">'PorousTransportLayer'</span><span class="p">;</span>
-<span class="n">exr</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">'ExchangeReaction'</span><span class="p">;</span>
-<span class="n">ctl</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">'CatalystLayer'</span><span class="p">;</span>
-
-<span class="c">%% Setup model</span>
-
-<span class="n">model</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">Electrolyser</span><span class="p">(</span><span class="n">inputparams</span><span class="p">);</span>
-
-<span class="c">%% Setup the initial condition</span>
-<span class="c">% We use the default initial setup implemented in the model</span>
-
-<span class="p">[</span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="n">initstate</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">model</span><span class="p">.</span><span class="n">setupBcAndInitialState</span><span class="p">();</span>
-
-<span class="c">%% Setup the schedule with the time discretization</span>
-<span class="c">% We run the simulation over 10 hours, increasing the input current linearly in time.</span>
+<span class="c">% We use the function :battmo:`rampupControl` to increase the current linearly in time</span>
 
 <span class="n">total</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">10</span><span class="o">*</span><span class="nb">hour</span><span class="p">;</span>
 
 <span class="n">n</span><span class="w">   </span><span class="p">=</span><span class="w"> </span><span class="mi">100</span><span class="p">;</span>
 <span class="n">dt</span><span class="w">  </span><span class="p">=</span><span class="w"> </span><span class="n">total</span><span class="o">/</span><span class="n">n</span><span class="p">;</span>
 <span class="n">dts</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">rampupTimesteps</span><span class="p">(</span><span class="n">total</span><span class="p">,</span><span class="w"> </span><span class="n">dt</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">);</span>
-
-<span class="c">%%</span>
-<span class="c">% We use the function :battmo:`rampupControl` to increase the current linearly in time</span>
 
 <span class="n">controlI</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="o">-</span><span class="mi">3</span><span class="o">*</span><span class="n">ampere</span><span class="o">/</span><span class="p">(</span><span class="n">centi</span><span class="o">*</span><span class="n">meter</span><span class="p">)</span><span class="o">^</span><span class="mi">2</span><span class="p">;</span><span class="w"> </span><span class="c">% if negative, O2 and H2 are produced</span>
 <span class="n">tup</span><span class="w">      </span><span class="p">=</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
@@ -419,28 +396,34 @@
 <span class="nb">step</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">struct</span><span class="p">(</span><span class="s">'val'</span><span class="p">,</span><span class="w"> </span><span class="n">dts</span><span class="p">,</span><span class="w"> </span><span class="s">'control'</span><span class="p">,</span><span class="w"> </span><span class="nb">ones</span><span class="p">(</span><span class="nb">numel</span><span class="p">(</span><span class="n">dts</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">));</span>
 <span class="n">schedule</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">struct</span><span class="p">(</span><span class="s">'control'</span><span class="p">,</span><span class="w"> </span><span class="n">control</span><span class="p">,</span><span class="w"> </span><span class="s">'step'</span><span class="p">,</span><span class="w"> </span><span class="nb">step</span><span class="p">);</span>
 
-<span class="c">%% Setup the non-linear solver</span>
-<span class="c">% We do only minor modifications here from the standard solver</span>
+<span class="n">simsetup</span><span class="p">.</span><span class="n">schedule</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">schedule</span><span class="p">;</span>
 
-<span class="n">nls</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">NonLinearSolver</span><span class="p">();</span>
-<span class="n">nls</span><span class="p">.</span><span class="n">verbose</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
-<span class="n">nls</span><span class="p">.</span><span class="n">errorOnFailure</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
-
-<span class="n">model</span><span class="p">.</span><span class="n">verbose</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="n">simsetup</span><span class="p">.</span><span class="n">model</span><span class="p">.</span><span class="n">verbose</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
 
 <span class="c">%% Run the simulation</span>
 
-<span class="p">[</span><span class="o">~</span><span class="p">,</span><span class="w"> </span><span class="n">states</span><span class="p">,</span><span class="w"> </span><span class="n">report</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">simulateScheduleAD</span><span class="p">(</span><span class="n">initstate</span><span class="p">,</span><span class="w"> </span><span class="n">model</span><span class="p">,</span><span class="w"> </span><span class="n">schedule</span><span class="p">,</span><span class="w"> </span><span class="s">'NonLinearSolver'</span><span class="p">,</span><span class="w"> </span><span class="n">nls</span><span class="p">,</span><span class="w"> </span><span class="s">'OutputMiniSteps'</span><span class="p">,</span><span class="w"> </span><span class="nb">true</span><span class="p">);</span>
+<span class="n">states</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">simsetup</span><span class="p">.</span><span class="n">run</span><span class="p">();</span>
 
 <span class="c">%% Visualize the results</span>
 <span class="c">%</span>
-<span class="c">% The results contain only the primary variables of the system (the unknowns that descrive the state of the system). We</span>
+<span class="c">% The results contain only the primary variables of the system (the unknwons that descrive the state of the system). We</span>
 <span class="c">% use the method :code:`addVariables` to add all the intermediate quantities that are computed to solve the equations</span>
 <span class="c">% but not stored automatically in the result.</span>
+
+<span class="n">model</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">simsetup</span><span class="p">.</span><span class="n">model</span><span class="p">;</span>
 
 <span class="k">for</span><span class="w"> </span><span class="n">istate</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="nb">numel</span><span class="p">(</span><span class="n">states</span><span class="p">)</span>
 <span class="w">    </span><span class="n">states</span><span class="p">{</span><span class="n">istate</span><span class="p">}</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">model</span><span class="p">.</span><span class="n">addVariables</span><span class="p">(</span><span class="n">states</span><span class="p">{</span><span class="n">istate</span><span class="p">});</span>
 <span class="k">end</span>
+
+<span class="c">%%</span>
+<span class="c">% We define shortcuts for the different submodels.</span>
+<span class="n">inm</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">'IonomerMembrane'</span><span class="p">;</span>
+<span class="n">her</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">'HydrogenEvolutionElectrode'</span><span class="p">;</span>
+<span class="n">oer</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">'OxygenEvolutionElectrode'</span><span class="p">;</span>
+<span class="n">ptl</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">'PorousTransportLayer'</span><span class="p">;</span>
+<span class="n">exr</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">'ExchangeReaction'</span><span class="p">;</span>
+<span class="n">ctl</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">'CatalystLayer'</span><span class="p">;</span>
 
 <span class="c">%%</span>
 <span class="c">% We extract the time, voltage and current values for each time step</span>

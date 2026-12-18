@@ -8,7 +8,7 @@
         <link rel="prefetch" href="../_static/BattMo_Logo_side_dark.png" as="image">
 
     <link rel="shortcut icon" href="../_static/battmologo.ico"><!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
-        <title>Proton Ceramic Electrolyser Membrane model - BattMo · Battery Modelling Toolbox</title>
+        <title>Protonic Membrane model - BattMo · Battery Modelling Toolbox</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx_collapse.css?v=226d88b4" />
@@ -364,8 +364,8 @@
           </label>
         </div>
         <article role="main" id="furo-main-content">
-          <section id="proton-ceramic-electrolyser-membrane-model">
-<span id="runprotonicmembrane"></span><h1>Proton Ceramic Electrolyser Membrane model<a class="headerlink" href="#proton-ceramic-electrolyser-membrane-model" title="Link to this heading">¶</a></h1>
+          <section id="protonic-membrane-model">
+<span id="runprotonicmembrane"></span><h1>Protonic Membrane model<a class="headerlink" href="#protonic-membrane-model" title="Link to this heading">¶</a></h1>
 <p><em>Generated from runProtonicMembrane.m</em></p>
 <section id="model-overview">
 <h2>Model overview<a class="headerlink" href="#model-overview" title="Link to this heading">¶</a></h2>
@@ -488,7 +488,7 @@ a relation between the <span class="math notranslate nohighlight">\(H^+\)</span>
 </section>
 <section id="model-setup">
 <h2>Model setup<a class="headerlink" href="#model-setup" title="Link to this heading">¶</a></h2>
-<p>We instantiate the model for the proton membrane cell</p>
+<p>We instantiate the model for the protonic membrane cell</p>
 <div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">ProtonicMembrane</span><span class="p">(</span><span class="n">inputparams</span><span class="p">);</span>
 </pre></div>
 </div>
@@ -607,7 +607,7 @@ We sample the current value from 0 to 1 A/cm^2.</p>
 <span class="k">end</span>
 </pre></div>
 </div>
-<p>We plot the profile of the electromotive potential for the minimum and maximum current values.</p>
+<p>We plot the profile of the electromotive potential for the mininum and maximum current values.</p>
 <div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">figure</span>
 <span class="nb">hold</span><span class="w"> </span><span class="n">on</span>
 
@@ -711,7 +711,7 @@ We sample the current value from 0 to 1 A/cm^2.</p>
         <div class="toc-tree-container">
           <div class="toc-tree">
             <ul>
-<li><a class="reference internal" href="#">Proton Ceramic Electrolyser Membrane model</a><ul>
+<li><a class="reference internal" href="#">Protonic Membrane model</a><ul>
 <li><a class="reference internal" href="#model-overview">Model overview</a><ul>
 <li><a class="reference internal" href="#governing-equations">Governing equations</a></li>
 <li><a class="reference internal" href="#boundary-conditions">Boundary conditions</a></li>

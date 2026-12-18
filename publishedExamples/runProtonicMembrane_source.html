@@ -366,7 +366,7 @@
         <article role="main" id="furo-main-content">
           <section id="source-code-for-runprotonicmembrane">
 <span id="runprotonicmembrane-source"></span><h1>Source code for runProtonicMembrane<a class="headerlink" href="#source-code-for-runprotonicmembrane" title="Link to this heading">¶</a></h1>
-<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="c">%% Proton Membrane model</span>
+<div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="c">%% Protonic Membrane model</span>
 
 <span class="c">%% Load and parse input from given json files</span>
 <span class="c">% The source of the json files can be seen in :battmofile:`protonicMembrane.json&lt;ProtonicMembrane/jsonfiles/protonicMembrane.json&gt;` and</span>
@@ -390,7 +390,7 @@
 <span class="p">[</span><span class="n">inputparams</span><span class="p">,</span><span class="w"> </span><span class="n">gen</span><span class="p">]</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">setupProtonicMembraneGrid</span><span class="p">(</span><span class="n">inputparams</span><span class="p">,</span><span class="w"> </span><span class="n">jsonstruct</span><span class="p">);</span>
 
 <span class="c">%% Model setup</span>
-<span class="c">% We instantiate the model for the proton membrane cell</span>
+<span class="c">% We instantiate the model for the protonic membrane cell</span>
 <span class="n">model</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">ProtonicMembrane</span><span class="p">(</span><span class="n">inputparams</span><span class="p">);</span>
 
 <span class="c">%%</span>
@@ -501,7 +501,7 @@
 <span class="k">end</span>
 
 <span class="c">%%</span>
-<span class="c">% We plot the profile of the electromotive potential for the minimum and maximum current values.</span>
+<span class="c">% We plot the profile of the electromotive potential for the mininum and maximum current values.</span>
 <span class="c">%</span>
 
 <span class="nb">figure</span>
@@ -542,6 +542,26 @@
 <span class="nb">xlabel</span><span class="p">(</span><span class="s">'Current density / A/cm^2'</span><span class="p">)</span>
 <span class="nb">ylabel</span><span class="p">(</span><span class="s">'Faradic efficiency / -'</span><span class="p">)</span>
 <span class="nb">title</span><span class="p">(</span><span class="s">'Faradic efficiency'</span><span class="p">);</span>
+
+<span class="cm">%{</span>
+<span class="cm">Copyright 2021-2026 SINTEF Industry, Sustainable Energy Technology</span>
+<span class="cm">and SINTEF Digital, Mathematics &amp; Cybernetics.</span>
+
+<span class="cm">This file is part of The Battery Modeling Toolbox BattMo</span>
+
+<span class="cm">BattMo is free software: you can redistribute it and/or modify</span>
+<span class="cm">it under the terms of the GNU General Public License as published by</span>
+<span class="cm">the Free Software Foundation, either version 3 of the License, or</span>
+<span class="cm">(at your option) any later version.</span>
+
+<span class="cm">BattMo is distributed in the hope that it will be useful,</span>
+<span class="cm">but WITHOUT ANY WARRANTY; without even the implied warranty of</span>
+<span class="cm">MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the</span>
+<span class="cm">GNU General Public License for more details.</span>
+
+<span class="cm">You should have received a copy of the GNU General Public License</span>
+<span class="cm">along with BattMo.  If not, see &lt;http://www.gnu.org/licenses/&gt;.</span>
+<span class="cm">%}</span>
 </pre></div>
 </div>
 </section>
