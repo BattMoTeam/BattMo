@@ -1,9 +1,9 @@
 .. _runProtonicMembrane:
 
 
-==========================================
-Proton Ceramic Electrolyser Membrane model
-==========================================
+=======================
+Protonic Membrane model
+=======================
 *Generated from runProtonicMembrane.m*
 
 .. include:: runProtonicMembranePreamble.rst
@@ -41,7 +41,7 @@ We setup the grid, which is done by calling the function :battmo:`setupProtonicM
 
 Model setup
 ===========
-We instantiate the model for the proton membrane cell
+We instantiate the model for the protonic membrane cell
 
 .. code-block:: matlab
 
@@ -188,7 +188,7 @@ We run the simulation for each current value and collect the results in the :cod
   
   end
 
-We plot the profile of the electromotive potential for the minimum and maximum current values.
+We plot the profile of the electromotive potential for the mininum and maximum current values.
 
 .. code-block:: matlab
 
