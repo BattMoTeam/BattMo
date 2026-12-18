@@ -63,3 +63,5 @@ env/*
 
 # Reference data
 Tests/TestExamples/ReferenceData/*
+
+/.agent-shell/
