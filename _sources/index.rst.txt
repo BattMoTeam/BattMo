@@ -5,23 +5,55 @@
 
 .. toctree::
    :hidden:
+   :caption: Getting started
 
    Installation <installation>
    basicusage
    tutorials
+
+.. toctree::
+   :hidden:
+   :caption: Input and output
+
    inputparameters
    output
    geometryinput
+
+.. toctree::
+   :hidden:
+   :caption: Models
+
    batteryphysics
    equivalentcircuitmodels
    elchemsystems
    optimisation
    modeling
+
+.. toctree::
+   :hidden:
+   :caption: Developer
+
    battmointernals
    programminginterfaces
+
+.. toctree::
+   :hidden:
+   :caption: Reference
+
    seealso
    References <bibliography>
 
+.. raw:: html
+
+   <div class="home-hero">
+    <div class="hero-copy">
+     <p class="eyebrow">OPEN SOURCE BATTERY MODELLING TOOLBOX</p>
+     <h1>Simulate the cell.<br>Understand the physics.</h1>
+     <p class="hero-description">Continuum models of lithium-ion batteries and other electrochemical devices in MATLAB, from 1D to full 3D, built on MRST.</p>
+     <div class="hero-actions"><a class="primary-button" href="installation.html">Get started ↗</a><a class="secondary-button" href="tutorials.html">Browse tutorials →</a></div>
+    </div>
+    <figure class="hero-figure"><a href="https://battmo.org/"><img src="_static/battmologo.png" alt="BattMo logo" width="512" height="512"></a><figcaption>battmo.org</figcaption></figure>
+   </div>
 
 Welcome
 =======
@@ -35,14 +67,8 @@ Our toolbox offers a flexible framework for building fully coupled electrochemic
 For the latest information including video tutorials and project gallery, please visit the project webpage :
 `https://battmo.org <https://battmo.org/>`_
 
-.. image:: battmologo.png
-   :width: 50%
-   :align: center
-   :target: https://battmo.org/
-
-
 Acknowledgements
-================
+----------------
 
 BattMo has received funding from the European Union’s Horizon 2020 and Horizon Europe innovation programs under grant agreement numbers:
 

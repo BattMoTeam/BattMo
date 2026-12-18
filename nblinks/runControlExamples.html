@@ -1,533 +1,314 @@
+<!doctype html>
+<html class="no-js" lang="en" data-content_root="../">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Example of function control" href="runTimeControlExample.html"><link rel="prev" title="Control models" href="../controlinput.html">
+        <link rel="prefetch" href="../_static/BattMo_Logo_side.png" as="image">
+        <link rel="prefetch" href="../_static/BattMo_Logo_side_dark.png" as="image">
+
+    <link rel="shortcut icon" href="../_static/battmologo.ico"><!-- Generated with Sphinx 9.1.0 and Furo 2025.12.19 -->
+        <title>Examples of the different control policies - BattMo · Battery Modelling Toolbox</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_collapse.css?v=226d88b4" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=4c7ff272" />
+    
+    
 
 
-<!DOCTYPE html>
-<html class="writer-html5" lang="en" data-content_root="../">
-<head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Examples of the different control policies &mdash; BattMo  documentation</title>
-      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
-      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../_static/sphinx_collapse.css?v=226d88b4" />
-      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
-      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
-      <link rel="stylesheet" type="text/css" href="../_static/nbsphinx-code-cells.css?v=2aa19091" />
-      <link rel="stylesheet" type="text/css" href="../_static/css/custom.css?v=c92655ae" />
-
+<style>
+  body {
+    --color-code-background: #f8f8f8;
+  --color-code-foreground: black;
+  --color-brand-primary: #8c1060;
+  --color-brand-content: #8c1060;
+  --color-brand-visited: #6c0c4a;
   
-    <link rel="shortcut icon" href="../_static/battmologo.ico"/>
-      <script src="../_static/jquery.js?v=5d32c60e"></script>
-      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=5929fcd5"></script>
-      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
-      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
-      <script src="../_static/copybutton.js?v=f281be69"></script>
-      <script src="../_static/design-tabs.js?v=f930bc37"></script>
-      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
-      <script>window.MathJax = {"loader": {"load": ["[tex]/mhchem"]}, "tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true, "packages": {"[+]": ["mhchem"]}}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
-      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
-    <script src="../_static/js/theme.js"></script>
-    <link rel="index" title="Index" href="../genindex.html" />
-    <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Example of function control" href="runTimeControlExample.html" />
-    <link rel="prev" title="Control models" href="../controlinput.html" /> 
-</head>
+  }
+  @media not print {
+    body[data-theme="dark"] {
+      --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #f2a7d2;
+  --color-brand-content: #f2a7d2;
+  --color-brand-visited: #e08ac0;
+  
+    }
+    @media (prefers-color-scheme: dark) {
+      body:not([data-theme="light"]) {
+        --color-code-background: #202020;
+  --color-code-foreground: #d0d0d0;
+  --color-brand-primary: #f2a7d2;
+  --color-brand-content: #f2a7d2;
+  --color-brand-visited: #e08ac0;
+  
+      }
+    }
+  }
+</style></head>
+  <body>
+    
+    <script>
+      document.body.dataset.theme = localStorage.getItem("theme") || "auto";
+    </script>
+    
 
-<body class="wy-body-for-nav"> 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="svg-toc" viewBox="0 0 24 24">
+    <title>Contents</title>
+    <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 1024 1024">
+      <path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM115.4 518.9L271.7 642c5.8 4.6 14.4.5 14.4-6.9V388.9c0-7.4-8.5-11.5-14.4-6.9L115.4 505.1a8.74 8.74 0 0 0 0 13.8z"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-menu" viewBox="0 0 24 24">
+    <title>Menu</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-menu">
+      <line x1="3" y1="12" x2="21" y2="12"></line>
+      <line x1="3" y1="6" x2="21" y2="6"></line>
+      <line x1="3" y1="18" x2="21" y2="18"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-arrow-right" viewBox="0 0 24 24">
+    <title>Expand</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather-chevron-right">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </symbol>
+  <symbol id="svg-sun" viewBox="0 0 24 24">
+    <title>Light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      <circle cx="12" cy="12" r="5"></circle>
+      <line x1="12" y1="1" x2="12" y2="3"></line>
+      <line x1="12" y1="21" x2="12" y2="23"></line>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+      <line x1="1" y1="12" x2="3" y2="12"></line>
+      <line x1="21" y1="12" x2="23" y2="12"></line>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon" viewBox="0 0 24 24">
+    <title>Dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
+    </svg>
+  </symbol>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+</svg>
 
-          
-          
-          <a href="../index.html" class="icon icon-home">
-            BattMo
-              <img src="../_static/battmologo.png" class="logo" alt="Logo"/>
-          </a>
-<div role="search">
-  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
-    <input type="hidden" name="check_keywords" value="yes" />
-    <input type="hidden" name="area" value="default" />
-  </form>
-</div>
-        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../installation.html#release-installation">Release installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../installation.html#installation-from-git">Installation from git</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../installation.html#update-existing-installation">Update existing installation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../installation.html#contributing">Contributing</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../basicusage.html">Your First Example</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../basicusage.html#a-first-battmo-model">A First <strong>BattMo</strong> Model</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../basicusage.html#define-parameters">Define Parameters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../basicusage.html#run-simulation">Run Simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../basicusage.html#show-the-dashboard">Show the Dashboard</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../basicusage.html#explore-the-output">Explore the Output</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../basicusage.html#explore-the-grid">Explore the Grid</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../basicusage.html#explore-the-states">Explore the States</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../basicusage.html#plot-a-result">Plot a Result</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../basicusage.html#change-control-parameters">Change Control Parameters</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../basicusage.html#change-structural-parameters">Change Structural Parameters</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../basicusage.html#change-material-parameters">Change Material Parameters</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../basicusage.html#next-steps">Next Steps</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../tutorials.html">Tutorials</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="tutorial_1_a_simple_p2d_model_live.html">Tutorial 1 - Your First BattMo Model</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_1_a_simple_p2d_model_live.html#Introduction">Introduction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_1_a_simple_p2d_model_live.html#Define-Parameters">Define Parameters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_1_a_simple_p2d_model_live.html#Run-Simulation">Run Simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_1_a_simple_p2d_model_live.html#Show-the-Dashboard">Show the Dashboard</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_1_a_simple_p2d_model_live.html#Explore-the-Output">Explore the Output</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_1_a_simple_p2d_model_live.html#Explore-the-Grid">Explore the Grid</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_1_a_simple_p2d_model_live.html#Explore-the-States">Explore the States</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_1_a_simple_p2d_model_live.html#Plot-a-Result">Plot a Result</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial_2_changing_control_protocol_live.html">Tutorial 2 - Change the Control Protocol</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_2_changing_control_protocol_live.html#Introduction">Introduction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_2_changing_control_protocol_live.html#Explore-the-Control-Protocol">Explore the Control Protocol</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_2_changing_control_protocol_live.html#Setup-and-Run-a-Parameter-Sweep">Setup and Run a Parameter Sweep</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_2_changing_control_protocol_live.html#Summary">Summary</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial_3_modify_structural_parameters_live.html">Tutorial 3 - Modify Structural Parameters</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_3_modify_structural_parameters_live.html#Introduction">Introduction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_3_modify_structural_parameters_live.html#Explore-the-Structural-Parameters">Explore the Structural Parameters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_3_modify_structural_parameters_live.html#Setup-and-Run-a-Parameter-Sweep">Setup and Run a Parameter Sweep</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_3_modify_structural_parameters_live.html#Summary">Summary</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial_4_modify_material_parameters_live.html">Tutorial 4 - Modify Material Parameters</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_4_modify_material_parameters_live.html#Introduction">Introduction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_4_modify_material_parameters_live.html#Explore-the-Material-Parameters">Explore the Material Parameters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_4_modify_material_parameters_live.html#Make-a-Simple-Change">Make a Simple Change</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_4_modify_material_parameters_live.html#Swap-Active-Materials">Swap Active Materials</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_4_modify_material_parameters_live.html#Summary">Summary</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial_5_simulate_CCCV_cycling_live.html">Tutorial 5 - Simulate CC-CV Cycling</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_5_simulate_CCCV_cycling_live.html#Introduction">Introduction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_5_simulate_CCCV_cycling_live.html#Explore-the-Control-Definition">Explore the Control Definition</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_5_simulate_CCCV_cycling_live.html#Summary">Summary</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial_6_simulate_thermal_performance_live.html">Tutorial 6 - Simulate Thermal Performance</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_6_simulate_thermal_performance_live.html#Introduction">Introduction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_6_simulate_thermal_performance_live.html#Setup-material-properties">Setup material properties</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_6_simulate_thermal_performance_live.html#Setup-the-geometry">Setup the geometry</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_6_simulate_thermal_performance_live.html#Run-the-simulation">Run the simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_6_simulate_thermal_performance_live.html#Visualisation-of-the-results">Visualisation of the results</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_6_simulate_thermal_performance_live.html#Temperature-distribution-at-final-time">Temperature distribution at final time</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_6_simulate_thermal_performance_live.html#The-external-heat-transfer-coefficient">The external heat transfer coefficient</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial_7_a_simple_p4d_model_live.html">Tutorial 7 - A Simple P4D Simulation</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_7_a_simple_p4d_model_live.html#Introduction">Introduction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_7_a_simple_p4d_model_live.html#Visualize-the-Results">Visualize the Results</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_7_a_simple_p4d_model_live.html#Compare-with-a-P2D-Simulation">Compare with a P2D Simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_7_a_simple_p4d_model_live.html#Summary">Summary</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial_8_simulate_a_multilayer_pouch_cell_live.html">Tutorial 8 - Simulate a Multilayer Pouch Cell</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_8_simulate_a_multilayer_pouch_cell_live.html#Introduction">Introduction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_8_simulate_a_multilayer_pouch_cell_live.html#Setup-the-model-for-inspection">Setup the model for inspection</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_8_simulate_a_multilayer_pouch_cell_live.html#Run-the-simulation">Run the simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_8_simulate_a_multilayer_pouch_cell_live.html#Visualize-the-Results">Visualize the Results</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="tutorial_9_simulate_a_cylindrical_cell_live.html">Tutorial 9 - Simulate a cylindrical cell</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_9_simulate_a_cylindrical_cell_live.html#Introduction">Introduction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_9_simulate_a_cylindrical_cell_live.html#Setup-the-model-for-inspection">Setup the model for inspection</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_9_simulate_a_cylindrical_cell_live.html#Run-the-simulation">Run the simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="tutorial_9_simulate_a_cylindrical_cell_live.html#Visualize-the-Results">Visualize the Results</a></li>
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
+
+
+
+<div class="page">
+  <header class="mobile-header">
+    <div class="header-left">
+      <label class="nav-overlay-icon" for="__navigation">
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
+      </label>
+    </div>
+    <div class="header-center">
+      <a href="../index.html"><div class="brand">BattMo · Battery Modelling Toolbox</div></a>
+    </div>
+    <div class="header-right">
+      <div class="theme-toggle-container theme-toggle-header">
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+          <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+          <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+        </button>
+      </div>
+      <label class="toc-overlay-icon toc-header-icon" for="__toc">
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+      </label>
+    </div>
+  </header>
+  <aside class="sidebar-drawer">
+    <div class="sidebar-container">
+      
+      <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
+  <div class="sidebar-logo-container">
+    <img class="sidebar-logo only-light" src="../_static/BattMo_Logo_side.png" alt="Light Logo"/>
+    <img class="sidebar-logo only-dark" src="../_static/BattMo_Logo_side_dark.png" alt="Dark Logo"/>
+  </div>
+  
+  
+</a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
+  <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
+  <input type="hidden" name="check_keywords" value="yes">
+  <input type="hidden" name="area" value="default">
+</form>
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+  <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../basicusage.html">Your First Example</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../tutorials.html">Tutorials</a><input aria-label="Toggle navigation of Tutorials" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="tutorial_1_a_simple_p2d_model_live.html">Tutorial 1 - Your First BattMo Model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial_2_changing_control_protocol_live.html">Tutorial 2 - Change the Control Protocol</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial_3_modify_structural_parameters_live.html">Tutorial 3 - Modify Structural Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial_4_modify_material_parameters_live.html">Tutorial 4 - Modify Material Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial_5_simulate_CCCV_cycling_live.html">Tutorial 5 - Simulate CC-CV Cycling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial_6_simulate_thermal_performance_live.html">Tutorial 6 - Simulate Thermal Performance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial_7_a_simple_p4d_model_live.html">Tutorial 7 - A Simple P4D Simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial_8_simulate_a_multilayer_pouch_cell_live.html">Tutorial 8 - Simulate a Multilayer Pouch Cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="tutorial_9_simulate_a_cylindrical_cell_live.html">Tutorial 9 - Simulate a cylindrical cell</a></li>
 </ul>
 </li>
 </ul>
-</li>
-<li class="toctree-l1 current"><a class="reference internal" href="../inputparameters.html">BattMo Input</a><ul class="current">
+<p class="caption" role="heading"><span class="caption-text">Input and output</span></p>
+<ul class="current">
+<li class="toctree-l1 current has-children"><a class="reference internal" href="../inputparameters.html">BattMo Input</a><input aria-label="Toggle navigation of BattMo Input" checked="" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../inputparameters.html">Introduction</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../jsonexample.html">My First Json Input</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#simulation">Simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#battery">Battery</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#negative-electrode">Negative Electrode</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#coating">Coating</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#active-material">Active Material</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#interface">Interface</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#solid-diffusion">Solid Diffusion</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#binder">Binder</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#conducting-additive">Conducting Additive</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#electrolyte">Electrolyte</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#current-collector">Current Collector</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#separator">Separator</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#thermal-model">Thermal Model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#geometry">Geometry</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#control">Control</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#model-specification">Model Specification</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#state-initialization">State Initialization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../jsonexample.html#time-stepping">Time Stepping</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../json.html">JSON input specification</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../json.html#simulation-schema">Simulation Schema</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../json.html#material-parameters">Material Parameters</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../json.html#electrolyte">Electrolyte</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../json.html#electrode">Electrode</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../json.html#coating">Coating</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../json.html#active-material">Active Material</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../json.html#interface">Interface</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../json.html#solid-diffusion">Solid Diffusion</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../json.html#full-solid-diffusion">Full Solid Diffusion</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../json.html#binder">Binder</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../json.html#conducting-additive">Conducting Additive</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../json.html#current-collector">Current Collector</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../json.html#separator">Separator</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../json.html#thermal-model">Thermal Model</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../json.html#geometry-setup">Geometry Setup</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../json.html#control-parameters">Control Parameters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../json.html#time-stepping-parameters">Time Stepping Parameters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../json.html#solver-parameters">Solver Parameters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../json.html#output-parameters">Output Parameters</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../mergestruct.html">Merging parameters</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../mergestruct.html#setup-a-p4d-model-using-mergestructs">Setup a P4D Model using <code class="code docutils literal notranslate"><span class="pre">mergeStructs</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../mergestruct.html#define-parameters">Define Parameters</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../mergestruct.html#run-simulation">Run Simulation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../mergestruct.html#visualize-results">Visualize Results</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../mergestruct.html#file-links-and-insertions-with-parsebattmojson">File links and insertions with <code class="code docutils literal notranslate"><span class="pre">parseBattmoJson</span></code></a></li>
-</ul>
-</li>
+<li class="toctree-l2"><a class="reference internal" href="../jsonexample.html">My First Json Input</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../json.html">JSON input specification</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../mergestruct.html">Merging parameters</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../jsonfiles.html">List of Json File Examples</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../functioninterface.html">Functional parameters</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../functioninterface.html#function-name">Function name</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../functioninterface.html#function-formula">Function formula</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../functioninterface.html#tabulated-function">Tabulated function</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../functioninterface.html#csv-file">CSV file</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../functioninterface.html#example">Example</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="functionInterfaceExample.html">Example of the function interface</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../functioninterface.html">Functional parameters</a><input aria-label="Toggle navigation of Functional parameters" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="functionInterfaceExample.html">Example of the function interface</a></li>
 </ul>
 </li>
-</ul>
-</li>
-<li class="toctree-l2 current"><a class="reference internal" href="../controlinput.html">Control models</a><ul class="current">
-<li class="toctree-l3 current"><a class="current reference internal" href="#">Examples of the different control policies</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Setup-json-input">Setup json input</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Setup-Constant-Current-Discharge-control-and-run-simulation">Setup Constant Current Discharge control and run simulation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Setup-Constant-Current-Charge-control-and-run-simulation">Setup Constant Current Charge control and run simulation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Plot-Results-(1)">Plot Results (1)</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Setup-Constant-Current-Constant-Voltage-control-and-run-the-simulation">Setup Constant Current Constant Voltage control and run the simulation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Plot-Results-(2)">Plot Results (2)</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="runTimeControlExample.html">Example of function control</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="runTimeControlExample.html#Case-setup">Case setup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runTimeControlExample.html#Functional-time-control">Functional time control</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runTimeControlExample.html#Value-Control-setup">Value Control setup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runTimeControlExample.html#We-finalize-the-setup-of-the-jsonstruct-input">We finalize the setup of the jsonstruct input</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runTimeControlExample.html#Tabulated-data-for-the-function-control">Tabulated data for the function control</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="runGenericStepControlSimple.html">Example using generic control input</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="runGenericStepControlSimple.html#Input-setup">Input setup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runGenericStepControlSimple.html#Plotting">Plotting</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="runGenericStepControlCycle.html">Example using generic control input with cycles</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="runGenericStepControlCycle.html#Input-setup">Input setup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runGenericStepControlCycle.html#Plotting">Plotting</a></li>
-</ul>
-</li>
+<li class="toctree-l2 current has-children"><a class="reference internal" href="../controlinput.html">Control models</a><input aria-label="Toggle navigation of Control models" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l3 current current-page"><a class="current reference internal" href="#">Examples of the different control policies</a></li>
+<li class="toctree-l3"><a class="reference internal" href="runTimeControlExample.html">Example of function control</a></li>
+<li class="toctree-l3"><a class="reference internal" href="runGenericStepControlSimple.html">Example using generic control input</a></li>
+<li class="toctree-l3"><a class="reference internal" href="runGenericStepControlCycle.html">Example using generic control input with cycles</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../parsets.html">Parameter sets</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../units.html">Units</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../units.html#converting-units-in-battmo">Converting units in BattMo</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../units.html#units-and-json-input">Units and JSON input</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../units.html">Units</a></li>
 </ul>
 </li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../output.html">BattMo output</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="exploreOutput.html">Simulation Output Structure</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="exploreOutput.html#Output-structure-overview">Output structure overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="exploreOutput.html#Current-and-Voltage">Current and Voltage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="exploreOutput.html#Simulation-Model">Simulation Model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="exploreOutput.html#Battery-States">Battery States</a></li>
-<li class="toctree-l3"><a class="reference internal" href="exploreOutput.html#Simulation-Setup">Simulation Setup</a></li>
-<li class="toctree-l3"><a class="reference internal" href="exploreOutput.html#Json-Input">Json Input</a></li>
-<li class="toctree-l3"><a class="reference internal" href="exploreOutput.html#full-set-of-state-variables">full set of state variables</a></li>
-</ul>
-</li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../output.html">BattMo output</a><input aria-label="Toggle navigation of BattMo output" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="exploreOutput.html">Simulation Output Structure</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../staticspec.html">Cell Specifications</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../geometryinput.html">Battery Geometries</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../geometryinput.html#batterygeneratorp2d">BatteryGeneratorP2D</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../geometryinput.html#batterygeneratorp3d">BatteryGeneratorP3D</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../geometryinput.html#batterygeneratorp4d">BatteryGeneratorP4D</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../geometryinput.html#spiralbatterygenerator">SpiralBatteryGenerator</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../geometryinput.html#coincellbatterygenerator">CoinCellBatteryGenerator</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../geometryinput.html#batterygeneratormultilayerpouch">BatteryGeneratorMultilayerPouch</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../geometryinput.html">Battery Geometries</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Models</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../batteryphysics.html">Battery Physics</a><input aria-label="Toggle navigation of Battery Physics" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="runThermalExample.html">Thermal simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runOnlyThermal.html">Comparison between coupled and uncoupled thermal simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runBolaySEI.html">Simulation with Surface Electrolyte Interface (SEI)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runSiliconGraphiteBattery.html">Simulation of a composite active material</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../plating.html">Lithium Plating</a><input aria-label="Toggle navigation of Lithium Plating" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="runSPMplating.html">Run stand-alone active material model with lithium plating</a></li>
+<li class="toctree-l3"><a class="reference internal" href="runCellPlating.html">Lithium plating example</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../batteryphysics.html">Battery Physics</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="runThermalExample.html">Thermal simulation</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="runThermalExample.html#Setup-of-the-material-properties">Setup of the material properties</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runThermalExample.html#Setup-of-the-geometry">Setup of the geometry</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runThermalExample.html#Setup-of-the-Control">Setup of the Control</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runThermalExample.html#Setup-the-full-input">Setup the full input</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runThermalExample.html#Plot-of-the-external-heat-transfer-coefficient">Plot of the external heat transfer coefficient</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runThermalExample.html#Run-the-simulation">Run the simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runThermalExample.html#Plot-of-the-voltage">Plot of the voltage</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runThermalExample.html#Plot-of-the-minimum-and-maximum-values-of-the-temperature">Plot of the minimum and maximum values of the temperature</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runThermalExample.html#We-change-setup-for-cooling-coefficient">We change setup for cooling coefficient</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runThermalExample.html#Plot-of-temperatures">Plot of temperatures</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runThermalExample.html#Plot-of-the-temperature-distribution">Plot of the temperature distribution</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="runOnlyThermal.html">Comparison between coupled and uncoupled thermal simulation</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="runOnlyThermal.html#setup-material-property-input">setup material property input</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runOnlyThermal.html#Setup-geometry-input">Setup geometry input</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runOnlyThermal.html#Setup-Control-input">Setup Control input</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runOnlyThermal.html#Modify-input-structure">Modify input structure</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runOnlyThermal.html#Run-thermal-simulation">Run thermal simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runOnlyThermal.html#Plot-mesh">Plot mesh</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runOnlyThermal.html#Run-iso-thermal-simulation">Run iso-thermal simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runOnlyThermal.html#Setup-thermal-only-simulation">Setup thermal-only simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runOnlyThermal.html#Setup-heat-source-term">Setup heat source term</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runOnlyThermal.html#Setup-thermal-only-model">Setup thermal-only model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runOnlyThermal.html#Setup-the-simulation-schedule">Setup the simulation schedule</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runOnlyThermal.html#setup-initial-state">setup initial state</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runOnlyThermal.html#run-thermal-only-simulation">run thermal-only simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runOnlyThermal.html#Plotting">Plotting</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="runBolaySEI.html">Simulation with Surface Electrolyte Interface (SEI)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="runBolaySEI.html#Setup-the-properties-of-the-Li-ion-battery-materials-and-of-the-cell-design">Setup the properties of the Li-ion battery materials and of the cell design</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runBolaySEI.html#Simulation">Simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runBolaySEI.html#Plotting">Plotting</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runBolaySEI.html#SEI-thickness">SEI thickness</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runBolaySEI.html#SEI-voltage-drop">SEI voltage drop</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runBolaySEI.html#Lithium-content">Lithium content</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runBolaySEI.html#Lithium-total-mass-balance">Lithium total mass balance</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runBolaySEI.html#Capacity-loss">Capacity loss</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="runSiliconGraphiteBattery.html">Simulation of a composite active material</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="runSiliconGraphiteBattery.html#Setup-the-properties-of-the-battery">Setup the properties of the battery</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runSiliconGraphiteBattery.html#We-modify-some-parameters">We modify some parameters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runSiliconGraphiteBattery.html#We-run-the-simulations">We run the simulations</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runSiliconGraphiteBattery.html#Plotting">Plotting</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runSiliconGraphiteBattery.html#plot-of-the-particle-concentration-distribution-in-the-particle-at-the-end-time">plot of the particle concentration distribution in the particle at the end time</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runSiliconGraphiteBattery.html#Charge-step">Charge step</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runSiliconGraphiteBattery.html#Visualisation">Visualisation</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../plating.html">Lithium Plating</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="runSPMplating.html">Run stand-alone active material model with lithium plating</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="runSPMplating.html#Parameter-setup">Parameter setup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runSPMplating.html#Setup-simulation-schedule">Setup simulation schedule</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runSPMplating.html#Setup-initial-state">Setup initial state</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runSPMplating.html#Run-first-simulation,-particle-charge">Run first simulation, particle charge</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runSPMplating.html#Setup-discharge-simulation">Setup discharge simulation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runSPMplating.html#Run-second-simulation,-particle-discharge">Run second simulation, particle discharge</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runSPMplating.html#Plotting">Plotting</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runSPMplating.html#Sum-up">Sum up</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="runCellPlating.html">Lithium plating example</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="runCellPlating.html#Parameter-setup">Parameter setup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runCellPlating.html#Plotting">Plotting</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="runSwellingExample.html">Silicon Swelling Example</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="runSwellingExample.html#Material-properties">Material properties</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runSwellingExample.html#Geometry">Geometry</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runSwellingExample.html#Control">Control</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runSwellingExample.html#Plotting-the-results">Plotting the results</a></li>
-</ul>
-</li>
+<li class="toctree-l2"><a class="reference internal" href="runSwellingExample.html">Silicon Swelling Example</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../soliddiffusion.html">Solid Diffusion Models</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../equivalentcircuitmodels.html">EIS and Equivalent Circuit Models</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../equivalentcircuitmodels.html#abstract">Abstract</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../equivalentcircuitmodels.html#objective">Objective</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../equivalentcircuitmodels.html#theory">Theory</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../equivalentcircuitmodels.html#physical-meaning-of-ecm-components-analog-devices-2021">Physical Meaning of ECM components (Analog Devices, 2021)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../equivalentcircuitmodels.html#impact-on-impedance-of-physical-parameters-from-pxd-model">Impact on Impedance of physical parameters from PXD model</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../equivalentcircuitmodels.html#notebooks">Notebooks</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="runImpedanceScript.html">Battery impedance computation</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="runImpedanceScript.html#Battery-input-parameters">Battery input parameters</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runImpedanceScript.html#Impedance-computation">Impedance computation</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../equivalentcircuitmodels.html">EIS and Equivalent Circuit Models</a><input aria-label="Toggle navigation of EIS and Equivalent Circuit Models" class="toctree-checkbox" id="toctree-checkbox-8" name="toctree-checkbox-8" role="switch" type="checkbox"/><label for="toctree-checkbox-8"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="runImpedanceScript.html">Battery impedance computation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runImpedanceExplorer.html">Exploring interactively the impact of the P2D parameters on EIS output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runEquivalentCircuitModel.html">Time Simulation of an ECM model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runCalibrateEcmFromP2D.html">Calibration ECM model from P2D model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="runFittingTime.html">ECM fitting from time dependent measurements</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="runImpedanceExplorer.html">Exploring interactively the impact of the P2D parameters on EIS output</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runEquivalentCircuitModel.html">Time Simulation of an ECM model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="runCalibrateEcmFromP2D.html">Calibration ECM model from P2D model</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="runCalibrateEcmFromP2D.html#P2D-reference-model">P2D reference model</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="runFittingTime.html">ECM fitting from time dependent measurements</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="runFittingTime.html#Setup-current-input">Setup current input</a></li>
-<li class="toctree-l4"><a class="reference internal" href="runFittingTime.html#Printing-results">Printing results</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../elchemsystems.html">Other Electro-Chemical Systems</a><input aria-label="Toggle navigation of Other Electro-Chemical Systems" class="toctree-checkbox" id="toctree-checkbox-9" name="toctree-checkbox-9" role="switch" type="checkbox"/><label for="toctree-checkbox-9"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../publishedExamples/runElectrolyser.html">Alkaline Membrane Electrolyser</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../protonicmembrane.html">Proton Ceramic Membrane</a><input aria-label="Toggle navigation of Proton Ceramic Membrane" class="toctree-checkbox" id="toctree-checkbox-10" name="toctree-checkbox-10" role="switch" type="checkbox"/><label for="toctree-checkbox-10"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../publishedExamples/runProtonicMembrane.html">Proton Ceramic Membrane</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../publishedExamples/runGasSupply.html">Gas Supply</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../publishedExamples/runProtonicCell.html">Full Cell</a></li>
 </ul>
 </li>
 </ul>
 </li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../elchemsystems.html">Other Electro-Chemical Systems</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../publishedExamples/runElectrolyser.html">Alkaline Membrane Electrolyser</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../publishedExamples/runElectrolyser.html#setup-input">Setup input</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../publishedExamples/runElectrolyser.html#setup-model">Setup model</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../publishedExamples/runElectrolyser.html#setup-the-initial-condition">Setup the initial condition</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../publishedExamples/runElectrolyser.html#setup-the-schedule-with-the-time-discretization">Setup the schedule with the time discretization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../publishedExamples/runElectrolyser.html#setup-the-non-linear-solver">Setup the non-linear solver</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../publishedExamples/runElectrolyser.html#run-the-simulation">Run the simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../publishedExamples/runElectrolyser.html#visualize-the-results">Visualize the results</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../publishedExamples/runElectrolyser.html#ph-distribution-plot">pH distribution plot</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../protonicmembrane.html">Proton Ceramic Membrane</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../publishedExamples/runProtonicMembrane.html">Proton Ceramic Membrane</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicMembrane.html#model-overview">Model overview</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicMembrane.html#load-and-parse-input-from-given-json-files">Load and parse input from given json files</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicMembrane.html#input-structure-setup">Input structure setup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicMembrane.html#model-setup">Model setup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicMembrane.html#initial-state-setup">Initial state setup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicMembrane.html#schedule">Schedule</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicMembrane.html#simulation">Simulation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicMembrane.html#plotting">Plotting</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicMembrane.html#evolution-of-the-faradic-efficiency">Evolution of the Faradic efficiency</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../publishedExamples/runGasSupply.html">Gas Supply</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runGasSupply.html#model-overview">Model overview</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runGasSupply.html#json-input-data">json input data</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runGasSupply.html#input-parameter-setup">Input parameter setup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runGasSupply.html#model-setup">Model setup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runGasSupply.html#model-plot">Model Plot</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runGasSupply.html#setup-initial-state">Setup initial state</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runGasSupply.html#schedule-setup">Schedule setup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runGasSupply.html#simulation">Simulation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runGasSupply.html#result-plots">Result plots</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../publishedExamples/runProtonicCell.html">Full Cell</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicCell.html#model-coupling">Model coupling</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicCell.html#json-input-data">json input data</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicCell.html#input-parameter-setup">Input parameter setup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicCell.html#model-setup">Model setup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicCell.html#grid-plots">Grid plots</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicCell.html#setup-initial-state">Setup initial state</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicCell.html#setup-schedule">Setup schedule</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicCell.html#setup-nonlinear-solver">Setup nonlinear solver</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicCell.html#start-simulation">Start simulation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicCell.html#plotting-setup">plotting setup</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicCell.html#electrolyte-results">Electrolyte results</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicCell.html#gas-layer-results">Gas Layer results</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../publishedExamples/runProtonicCell.html#interface-results">Interface results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../optimisation.html">Optimization</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../modeling.html">Modeling with BattMo</a><input aria-label="Toggle navigation of Modeling with BattMo" class="toctree-checkbox" id="toctree-checkbox-11" name="toctree-checkbox-11" role="switch" type="checkbox"/><label for="toctree-checkbox-11"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../modelingGuide/part_1_battery_modeling_guide.html">Part1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html">Part2</a></li>
 </ul>
 </li>
 </ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../optimisation.html">Optimization</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../optimisation.html#parameter-identification-example">Parameter identification example</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../optimisation.html#optimization-example">Optimization example</a></li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../modeling.html">Modeling with BattMo</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../modelingGuide/part_1_battery_modeling_guide.html">Part1</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../modelingGuide/part_1_battery_modeling_guide.html#1.-Lithium-Ion-Battery-Basics"><strong>1. Lithium-Ion Battery Basics</strong></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_1_battery_modeling_guide.html#1.1-Cell-Components"><strong>1.1 Cell Components</strong></a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_1_battery_modeling_guide.html#1.2-Working-Principle"><strong>1.2 Working Principle</strong></a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_1_battery_modeling_guide.html#1.3-Battery-Properties">1.3 Battery Properties</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_1_battery_modeling_guide.html#1.4-Operational-Protocols"><strong>1.4 Operational Protocols</strong></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../modelingGuide/part_1_battery_modeling_guide.html#2.-Modelling-with-BattMo"><strong>2. Modelling with BattMo</strong></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_1_battery_modeling_guide.html#2.1-P2D/P3D/P4D-Models"><strong>2.1 P2D/P3D/P4D Models</strong></a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_1_battery_modeling_guide.html#2.2-Influence-of-structural-and-material-parameters-on-the-capacity"><strong>2.2 Influence of structural and material parameters on the capacity</strong></a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_1_battery_modeling_guide.html#3.-Summary">3. Summary</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_1_battery_modeling_guide.html#4.-References"><strong>4. References</strong></a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html">Part2</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html#1.-DFN-Model-Overview">1. DFN Model Overview</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html#2.-Overpotentials-and-Voltage-losses"><strong>2. Overpotentials and Voltage losses</strong></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html#Example-1.-OCV-curve-and-voltage-loss-at-different-C-rates"><strong>Example 1. OCV curve and voltage loss at different C-rates</strong></a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html#Example-2.-Mass-fraction-of-active-material-and-binder-in-electrode"><strong>Example 2. Mass</strong> fraction of active material and binder in electrode</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html#Example-3.-Temperature">Example 3. Temperature</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html#Example-4.-Saturation-concentration-of-the-material">Example 4. Saturation concentration of the material</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html#Example-5.-Charge-transfer-coefficient,-anodic-and-cathodic-at-the-surface-of-the-active-particles:-Butler-Volmer-equation"><strong>Example 5.</strong> Charge transfer coefficient, anodic and cathodic at the surface of the active particles: Butler-Volmer equation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html#Example-6.-Reaction-rate-constant-at-the-surface-of-the-active-particles:-Butler-Volmer-equation-(exchange-current-density)"><strong>Example 6.</strong> Reaction rate constant at the surface of the active particles: Butler-Volmer equation (exchange current density)</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html#Example-7.-Reference-diffusion-coefficient-(Solid-diffusion)">Example 7. Reference diffusion coefficient (Solid diffusion)</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html#Example-8.-Active-particle-radius-(Solid-diffusion)"><strong>Example 8.</strong> Active particle radius (Solid diffusion)</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html#Example-9.-Electronic-conductivity-of-the-active-material-in-the-electrodes-(effective-electronic-conductivity)"><strong>Example 9.</strong> Electronic conductivity of the active material in the electrodes (effective electronic conductivity)</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html#Example-10.-Bruggeman-coefficient-in-the-electrodes-(effective-electronic-conductivity)"><strong>Example 10.</strong> Bruggeman coefficient in the electrodes (effective electronic conductivity)</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html#Example-11.-Bruggeman-coefficient-in-the-electrolyte-(effective-ionic-conductivity)">Example 11. Bruggeman coefficient in the electrolyte (effective ionic conductivity)</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html#Example-12.-Initial-electrolyte-concentration-(electrolyte-diffusion)"><strong>Example 12. Initial e</strong>lectrolyte concentration (electrolyte diffusion)</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../modelingGuide/part_2_battery_modeling_guide.html#Example-13.-Transference-number-(electrolyte-diffusion)"><strong>Example 13.</strong> Transference number (electrolyte diffusion)</a></li>
-</ul>
-</li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../battmointernals.html">BattMo Internals</a><ul>
+<p class="caption" role="heading"><span class="caption-text">Developer</span></p>
+<ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../battmointernals.html">BattMo Internals</a><input aria-label="Toggle navigation of BattMo Internals" class="toctree-checkbox" id="toctree-checkbox-12" name="toctree-checkbox-12" role="switch" type="checkbox"/><label for="toctree-checkbox-12"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="../architecture.html">BattMo Model Architecture</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../computationalGraph/graphdoc.html">Computational Graph</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../computationalGraph/graphdoc.html#introduction">Introduction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../computationalGraph/graphdoc.html#model-assembly">Model assembly</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../computationalGraph/graphdoc.html#model-explorability">Model explorability</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../computationalGraph/graphdoc.html#model-hierarchy-and-composition">Model hierarchy and composition</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../computationalGraph/graphdoc.html#basic-example">Basic Example</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../computationalGraph/graphdoc.html#graph-setup-and-implementation">Graph Setup and Implementation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../computationalGraph/graphdoc.html">Computational Graph</a></li>
 </ul>
 </li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../programminginterfaces.html">Programming Interfaces</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../juliabridge.html">BattMo Julia bridge</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../juliabridge.html#introduction">Introduction</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../juliabridge.html#start-server">Start Server</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../juliabridge.html#send-simulation-parameters">Send simulation parameters</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../juliabridge.html#run-the-simulation">Run the simulation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../juliabridge.html#post-process-the-output">Post process the output</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../app.html">BattMoApp</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../app_features.html">Features</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../app_features.html#utilize-default-materials">Utilize Default Materials</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../app_features.html#customize-with-your-own-materials">Customize with Your Own Materials</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../app_features.html#visualize-your-battery-geometry">Visualize Your Battery Geometry</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../app_features.html#download-input-data">Download Input Data</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../app_features.html#upload-input-data">Upload Input Data</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../app_features.html#visualize-and-download-results">Visualize and Download Results</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../app_features.html#upload-your-previous-results">Upload your previous results</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="../app_troubleshooting.html">Troubleshooting</a><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../programminginterfaces.html">Programming Interfaces</a><input aria-label="Toggle navigation of Programming Interfaces" class="toctree-checkbox" id="toctree-checkbox-13" name="toctree-checkbox-13" role="switch" type="checkbox"/><label for="toctree-checkbox-13"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l2"><a class="reference internal" href="../juliabridge.html">BattMo Julia bridge</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../app.html">BattMoApp</a><input aria-label="Toggle navigation of BattMoApp" class="toctree-checkbox" id="toctree-checkbox-14" name="toctree-checkbox-14" role="switch" type="checkbox"/><label for="toctree-checkbox-14"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l3"><a class="reference internal" href="../app_features.html">Features</a></li>
+<li class="toctree-l3 has-children"><a class="reference internal" href="../app_troubleshooting.html">Troubleshooting</a><input aria-label="Toggle navigation of Troubleshooting" class="toctree-checkbox" id="toctree-checkbox-15" name="toctree-checkbox-15" role="switch" type="checkbox"/><label for="toctree-checkbox-15"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="../app_unnatural_artifacts.html">Unnatural artifacts</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../app_unsuccessful_simulation.html">Unsuccessful simulation</a></li>
 </ul>
@@ -537,45 +318,54 @@
 <li class="toctree-l2"><a class="reference internal" href="../octave.html">Octave</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../seealso.html">See Also</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../seealso.html#mrst">MRST</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../seealso.html#visualization">Visualization Tutorial</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../seealso.html#id2">Grid Factory Tutorial</a></li>
 </ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../seealso.html#fair-data">FAIR Data</a></li>
-</ul>
-</li>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../seealso.html">See Also</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../bibliography.html">References</a></li>
 </ul>
 
-        </div>
-      </div>
-    </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../index.html">BattMo</a>
-      </nav>
-
-      <div class="wy-nav-content">
-        <div class="rst-content">
-          <div role="navigation" aria-label="Page navigation">
-  <ul class="wy-breadcrumbs">
-      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="../inputparameters.html">BattMo Input</a></li>
-          <li class="breadcrumb-item"><a href="../controlinput.html">Control models</a></li>
-      <li class="breadcrumb-item active">Examples of the different control policies</li>
-      <li class="wy-breadcrumbs-aside">
-            <a href="../_sources/nblinks/runControlExamples.nblink.txt" rel="nofollow"> View page source</a>
-      </li>
-  </ul>
-  <hr/>
 </div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-           <div itemprop="articleBody">
-             
-  <div class="admonition note" id="runcontrolexamples">
+</div>
+
+      </div>
+      
+    </div>
+  </aside>
+  <div class="main">
+    <div class="content">
+      <div class="article-container">
+        <a href="#" class="back-to-top muted-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+          </svg>
+          <span>Back to top</span>
+        </a>
+        <div class="content-icon-container">
+          <div class="view-this-page">
+  <a class="muted-link" href="https://github.com/BattMoTeam/BattMo/blob/main/Documentation/nblinks/runControlExamples.nblink?plain=true" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div><div class="edit-this-page">
+  <a class="muted-link" href="https://github.com/BattMoTeam/BattMo/edit/main/Documentation/nblinks/runControlExamples.nblink" rel="edit" title="Edit this page">
+    <svg><use href="#svg-pencil"></use></svg>
+    <span class="visually-hidden">Edit this page</span>
+  </a>
+</div><div class="theme-toggle-container theme-toggle-content">
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
+              <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
+              <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
+            </button>
+          </div>
+          <label class="toc-overlay-icon toc-content-icon" for="__toc">
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
+          </label>
+        </div>
+        <article role="main" id="furo-main-content">
+          <div class="admonition note" id="runcontrolexamples">
 <p class="admonition-title">Note</p>
 <p>This notebook is already available in your BattMo installation. In Matlab, run</p>
 <div class="highlight-matlab notranslate"><div class="highlight"><pre><span></span><span class="nb">open</span><span class="w"> </span><span class="n">runControlExamples</span>
@@ -583,7 +373,7 @@
 </div>
 </div>
 <section id="Examples-of-the-different-control-policies">
-<h1>Examples of the different control policies<a class="headerlink" href="#Examples-of-the-different-control-policies" title="Link to this heading"></a></h1>
+<h1>Examples of the different control policies<a class="headerlink" href="#Examples-of-the-different-control-policies" title="Link to this heading">¶</a></h1>
 <p>We run the same examples for the different control policies</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">CCDischarge</span></code></p></li>
@@ -591,7 +381,7 @@
 <li><p><code class="docutils literal notranslate"><span class="pre">CCCV</span></code></p></li>
 </ul>
 <section id="Setup-json-input">
-<h2>Setup json input<a class="headerlink" href="#Setup-json-input" title="Link to this heading"></a></h2>
+<h2>Setup json input<a class="headerlink" href="#Setup-json-input" title="Link to this heading">¶</a></h2>
 <p>We load some parameter sets for the material property and geometry</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
@@ -622,7 +412,7 @@
 </div>
 </section>
 <section id="Setup-Constant-Current-Discharge-control-and-run-simulation">
-<h2>Setup Constant Current Discharge control and run simulation<a class="headerlink" href="#Setup-Constant-Current-Discharge-control-and-run-simulation" title="Link to this heading"></a></h2>
+<h2>Setup Constant Current Discharge control and run simulation<a class="headerlink" href="#Setup-Constant-Current-Discharge-control-and-run-simulation" title="Link to this heading">¶</a></h2>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
 </pre></div>
@@ -666,7 +456,7 @@
 </div>
 </section>
 <section id="Setup-Constant-Current-Charge-control-and-run-simulation">
-<h2>Setup Constant Current Charge control and run simulation<a class="headerlink" href="#Setup-Constant-Current-Charge-control-and-run-simulation" title="Link to this heading"></a></h2>
+<h2>Setup Constant Current Charge control and run simulation<a class="headerlink" href="#Setup-Constant-Current-Charge-control-and-run-simulation" title="Link to this heading">¶</a></h2>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
 </pre></div>
@@ -707,7 +497,7 @@
 </div>
 </section>
 <section id="Plot-Results-(1)">
-<h2>Plot Results (1)<a class="headerlink" href="#Plot-Results-(1)" title="Link to this heading"></a></h2>
+<h2>Plot Results (1)<a class="headerlink" href="#Plot-Results-(1)" title="Link to this heading">¶</a></h2>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
 </pre></div>
@@ -734,7 +524,7 @@
 </div>
 </section>
 <section id="Setup-Constant-Current-Constant-Voltage-control-and-run-the-simulation">
-<h2>Setup Constant Current Constant Voltage control and run the simulation<a class="headerlink" href="#Setup-Constant-Current-Constant-Voltage-control-and-run-the-simulation" title="Link to this heading"></a></h2>
+<h2>Setup Constant Current Constant Voltage control and run the simulation<a class="headerlink" href="#Setup-Constant-Current-Constant-Voltage-control-and-run-the-simulation" title="Link to this heading">¶</a></h2>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[10]:
 </pre></div>
@@ -763,7 +553,7 @@
 </div>
 </section>
 <section id="Plot-Results-(2)">
-<h2>Plot Results (2)<a class="headerlink" href="#Plot-Results-(2)" title="Link to this heading"></a></h2>
+<h2>Plot Results (2)<a class="headerlink" href="#Plot-Results-(2)" title="Link to this heading">¶</a></h2>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
 </pre></div>
@@ -821,35 +611,87 @@
 </section>
 </section>
 
-
-           </div>
+        </article>
+      </div>
+      <footer>
+        
+        <div class="related-pages">
+          <a class="next-page" href="runTimeControlExample.html">
+              <div class="page-info">
+                <div class="context">
+                  <span>Next</span>
+                </div>
+                <div class="title">Example of function control</div>
+              </div>
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+            </a>
+          <a class="prev-page" href="../controlinput.html">
+              <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
+              <div class="page-info">
+                <div class="context">
+                  <span>Previous</span>
+                </div>
+                
+                <div class="title">Control models</div>
+                
+              </div>
+            </a>
+        </div>
+        <div class="bottom-of-page">
+          <div class="left-details">
+            <div class="copyright">
+                Copyright &#169; 2021-2026
+            </div>
+            Made with 
+            <a href="https://github.com/pradyunsg/furo">Furo</a>
+            
           </div>
-          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="../controlinput.html" class="btn btn-neutral float-left" title="Control models" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="runTimeControlExample.html" class="btn btn-neutral float-right" title="Example of function control" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+          <div class="right-details">
+            
+          </div>
+        </div>
+        
+      </footer>
     </div>
+    <aside class="toc-drawer">
+      
+      
+      <div class="toc-sticky toc-scroll">
+        <div class="toc-title-container">
+          <span class="toc-title">
+            On this page
+          </span>
+        </div>
+        <div class="toc-tree-container">
+          <div class="toc-tree">
+            <ul>
+<li><a class="reference internal" href="#">Examples of the different control policies</a><ul>
+<li><a class="reference internal" href="#Setup-json-input">Setup json input</a></li>
+<li><a class="reference internal" href="#Setup-Constant-Current-Discharge-control-and-run-simulation">Setup Constant Current Discharge control and run simulation</a></li>
+<li><a class="reference internal" href="#Setup-Constant-Current-Charge-control-and-run-simulation">Setup Constant Current Charge control and run simulation</a></li>
+<li><a class="reference internal" href="#Plot-Results-(1)">Plot Results (1)</a></li>
+<li><a class="reference internal" href="#Setup-Constant-Current-Constant-Voltage-control-and-run-the-simulation">Setup Constant Current Constant Voltage control and run the simulation</a></li>
+<li><a class="reference internal" href="#Plot-Results-(2)">Plot Results (2)</a></li>
+</ul>
+</li>
+</ul>
 
-  <hr/>
-
-  <div role="contentinfo">
-    <p>&#169; Copyright 2021-2026.</p>
-  </div>
-
-  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
-    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
-    provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
-
-</footer>
+          </div>
         </div>
       </div>
-    </section>
+      
+      
+    </aside>
   </div>
-  <script>
-      jQuery(function () {
-          SphinxRtdTheme.Navigation.enable(true);
-      });
-  </script> 
-
-</body>
+</div><script src="../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script>window.MathJax = {"loader": {"load": ["[tex]/mhchem"]}, "tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true, "packages": {"[+]": ["mhchem"]}}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    </body>
 </html>
